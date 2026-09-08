@@ -5,6 +5,19 @@ import { Wallet, User, Mail, Lock, Eye, EyeOff, Loader2, AlertCircle, CheckCircl
 import { useAuthStore } from '../store/useAuthStore';
 import GoogleLoginButton from '../components/auth/GoogleLoginButton';
 
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  'mailinator.com', 'tempmail.com', 'temp-mail.org', '10minutemail.com',
+  '10minutemail.net', 'guerrillamail.com', 'guerrillamail.net', 'guerrillamail.org',
+  'throwawaymail.com', 'fakeinbox.com', 'sharklasers.com', 'yopmail.com',
+  'yopmail.fr', 'yopmail.net', 'dispostable.com', 'trashmail.com',
+  'trashmail.net', 'trashmail.org', 'getairmail.com', 'mohmal.com',
+  'fakemailgenerator.com', 'crazymailing.com', 'generator.email',
+  'emailondeck.com', 'maildrop.cc', 'dropmail.me', 'nada.ltd',
+  'inboxkitten.com', 'getnada.com', 'mytemp.email', 'tempinbox.com',
+  'disposablemail.com', 'burnermail.io', 'tempail.com', 'trash-mail.com',
+  'mohmal.in', 'tmail.ws', 'tempmailaddress.com', 'throwawayemailaddress.com',
+]);
+
 export const RegisterPage = () => {
   const navigate = useNavigate();
   const { register, googleLogin, isAuthenticated } = useAuthStore();
@@ -21,10 +34,18 @@ export const RegisterPage = () => {
     return <Navigate to="/" replace />;
   }
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage(null);
+
+    const emailTrimmed = email.trim().toLowerCase();
+    if (emailTrimmed.includes('@')) {
+      const domain = emailTrimmed.split('@')[1];
+      if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) {
+        setErrorMessage('Temporary or disposable email addresses are not allowed. Please use a valid personal or work email.');
+        return;
+      }
+    }
 
     if (password.length < 8) {
       setErrorMessage('Password must be at least 8 characters long.');
@@ -38,9 +59,9 @@ export const RegisterPage = () => {
 
     setIsLoading(true);
     try {
-      const result = await register(email, password, fullName);
+      const result = await register(emailTrimmed, password, fullName);
       if (result.success) {
-        navigate('/', { replace: true });
+        navigate(`/verify-email?email=${encodeURIComponent(emailTrimmed)}&registered=1`, { replace: true });
       } else {
         setErrorMessage(result.error || 'Registration failed. Please try again.');
       }

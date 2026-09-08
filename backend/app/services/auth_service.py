@@ -1,4 +1,5 @@
 import logging
+import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Tuple
@@ -130,6 +131,12 @@ class AuthService:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="This account has been disabled. Please contact support.",
+            )
+
+        if settings.REQUIRE_EMAIL_VERIFICATION and not user.is_verified:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Email address not verified. Please verify your email with the 6-digit code or link sent to your inbox.",
             )
 
         access_token, raw_refresh_token = await cls.create_user_session(
@@ -480,10 +487,11 @@ class AuthService:
         cls,
         session: AsyncSession,
         user_id: uuid.UUID,
-    ) -> str:
+    ) -> Tuple[str, str]:
         """
-        Generates a secure email verification token for the user.
+        Generates a secure email verification link token and a 6-digit numeric OTP for the user.
         Invalidates any previously active verification tokens.
+        Returns (raw_token, otp_code).
         """
         now = datetime.now(timezone.utc)
         # Mark existing active tokens as used/invalidated
@@ -497,17 +505,29 @@ class AuthService:
         )
 
         raw_token = generate_secure_random_token(32)
-        token_hashed = hash_token(raw_token)
+        otp_code = f"{secrets.randbelow(900000) + 100000}"
         expires_at = now + timedelta(hours=settings.VERIFICATION_TOKEN_EXPIRE_HOURS)
 
-        verification_record = EmailVerificationToken(
-            user_id=user_id,
-            token_hash=token_hashed,
-            expires_at=expires_at,
+        # 1-Click Link Token Record
+        session.add(
+            EmailVerificationToken(
+                user_id=user_id,
+                token_hash=hash_token(raw_token),
+                expires_at=expires_at,
+            )
         )
-        session.add(verification_record)
+
+        # 6-Digit OTP Code Record
+        session.add(
+            EmailVerificationToken(
+                user_id=user_id,
+                token_hash=hash_token(otp_code),
+                expires_at=expires_at,
+            )
+        )
+
         await session.flush()
-        return raw_token
+        return raw_token, otp_code
 
     @classmethod
     async def verify_email(
@@ -516,8 +536,8 @@ class AuthService:
         raw_token: str,
     ) -> User:
         """
-        Validates an email verification token, marks the user's email as verified,
-        and invalidates the token.
+        Validates an email verification link token or 6-digit OTP code,
+        marks the user's email as verified, and invalidates active tokens.
         """
         token_hashed = hash_token(raw_token.strip())
         res = await session.execute(
@@ -529,11 +549,18 @@ class AuthService:
         if not record or record.used_at is not None or record.expires_at <= now:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid or expired verification link. Please request a new verification email.",
+                detail="Invalid or expired verification code or link. Please request a new verification email.",
             )
 
-        # Mark token as used
-        record.used_at = now
+        # Mark all active verification tokens for this user as used
+        await session.execute(
+            update(EmailVerificationToken)
+            .where(
+                EmailVerificationToken.user_id == record.user_id,
+                EmailVerificationToken.used_at.is_(None),
+            )
+            .values(used_at=now)
+        )
 
         # Retrieve and verify user
         user_res = await session.execute(select(User).where(User.id == record.user_id))
@@ -555,10 +582,10 @@ class AuthService:
         session: AsyncSession,
         email: Optional[str] = None,
         user_id: Optional[uuid.UUID] = None,
-    ) -> Optional[Tuple[str, str, Optional[str]]]:
+    ) -> Optional[Tuple[str, str, str, Optional[str]]]:
         """
-        Generates a new email verification token for the user.
-        Returns (raw_token, email, full_name) if user exists and is unverified, else None.
+        Generates a new email verification token and OTP for the user.
+        Returns (raw_token, otp_code, email, full_name) if user exists and is unverified, else None.
         """
         user = None
         if user_id:
@@ -575,6 +602,6 @@ class AuthService:
         if user.is_verified:
             return None  # Already verified
 
-        raw_token = await cls.create_email_verification(session, user.id)
+        raw_token, otp_code = await cls.create_email_verification(session, user.id)
         await session.commit()
-        return raw_token, user.email, user.full_name
+        return raw_token, otp_code, user.email, user.full_name

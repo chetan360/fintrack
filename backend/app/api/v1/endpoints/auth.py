@@ -83,14 +83,15 @@ async def register(
     )
     set_refresh_cookie(response, raw_refresh)
 
-    # Generate email verification token & dispatch email in background
-    verification_token = await AuthService.create_email_verification(session, user.id)
+    # Generate email verification token & 6-digit OTP, and dispatch email in background
+    verification_token, otp_code = await AuthService.create_email_verification(session, user.id)
     await session.commit()
 
     background_tasks.add_task(
         EmailService.send_verification_email,
         to_email=user.email,
         verification_token=verification_token,
+        otp_code=otp_code,
         user_name=user.full_name,
     )
 
@@ -412,7 +413,7 @@ async def get_sessions(
 @router.post(
     "/verify-email",
     response_model=ApiResponse[dict],
-    summary="Verify user email address using verification token",
+    summary="Verify user email address using verification token or 6-digit code",
 )
 @limiter.limit("10/minute")
 async def verify_email(
@@ -420,7 +421,8 @@ async def verify_email(
     payload: VerifyEmailRequest,
     session: AsyncSession = Depends(get_db),
 ):
-    user = await AuthService.verify_email(session, payload.token)
+    token_or_code = payload.token or payload.code
+    user = await AuthService.verify_email(session, token_or_code)
     return ApiResponse(
         data={"is_verified": True, "email": user.email},
         message="Your email address has been verified successfully!",
@@ -459,15 +461,16 @@ async def resend_verification(
     )
 
     if resend_result:
-        raw_token, email_to_send, full_name = resend_result
+        raw_token, otp_code, email_to_send, full_name = resend_result
         background_tasks.add_task(
             EmailService.send_verification_email,
             to_email=email_to_send,
             verification_token=raw_token,
+            otp_code=otp_code,
             user_name=full_name,
         )
 
     return ApiResponse(
         data={"email_sent": True},
-        message="If an unverified account exists with that email, a new verification link has been sent.",
+        message="If an unverified account exists with that email, a new verification code and link have been sent.",
     )

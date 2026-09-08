@@ -1241,6 +1241,30 @@
 - **Frontend Vitest Suite:** **74 of 74 tests passed** (100% pass rate across 12 suites).
 - **Rule Compliance:** Full compliance with AGENTS.md rules.
 
+---
+
+## Milestone Completed: Fake Email Prevention & Strict 6-Digit OTP Email Verification System
+
+### 1. Work Completed
+- **Disposable & Temporary Email Domain Filtering:**
+  - Added comprehensive blacklist of disposable domains (`mailinator.com`, `tempmail.com`, `10minutemail.com`, `guerrillamail.com`, `sharklasers.com`, `throwawaymail.com`, `fakeinbox.com`, `yopmail.com`, etc.) in `backend/app/schemas/auth.py`.
+  - Added frontend instant domain validation in `RegisterPage.jsx` and backend Pydantic validation returning `422 Unprocessable Entity` for throwaway emails.
+- **Dual-Mode Verification (6-Digit OTP & 1-Click Link):**
+  - Updated `AuthService.create_email_verification` to generate both a secure 32-character hex token and a 6-digit numeric OTP code (`secrets.randbelow(900000) + 100000`).
+  - Stored both tokens in `EmailVerificationToken` so verification succeeds via either 1-click link or 6-digit code.
+  - Enhanced `EmailService.send_verification_email` to render a prominent 6-digit OTP code box in the HTML and plaintext email templates.
+  - Added dev mode logging for seamless local testing (`[Email Dev Mode] Verification code: OTP=XXXXXX`).
+- **Interactive Verification UI & Flow Polish:**
+  - Redesigned `VerifyEmailPage.jsx` with an interactive 6-digit OTP code entry form, monospace font, automatic numeric filtering, 1-click link token handling, and a 60-second cooldown timer for resend requests.
+  - Added post-registration redirection in `RegisterPage.jsx` directly to `/verify-email?email=...&registered=1`.
+  - Added login verification gate alert in `LoginPage.jsx` linking directly to verification for unverified users.
+  - Updated `useAuthStore.js` and `auth.py` endpoints to support code and token verification interchangeably.
+
+### 2. Testing & Quality Verification
+- **Backend Pytest Suite:** **62 of 62 tests passed** (100% pass rate across all test suites, including `test_disposable_fake_email_rejected` and `test_email_verification_with_6_digit_otp`).
+- **Frontend Vitest Suite:** **74 of 74 tests passed** (100% pass rate across 12 test suites).
+- **Rule Compliance:** 100% compliance with all AGENTS.md rules (no inline styles, Tailwind CSS only, no secrets exposed, PostgreSQL isolation maintained).
+
 
 
 

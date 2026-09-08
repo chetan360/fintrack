@@ -197,9 +197,11 @@ export const useAuthStore = create(
     });
   },
 
-  // Verify email with token
-  verifyEmail: async (token) => {
-    const res = await authApi.verifyEmail({ token });
+  // Verify email with token or 6-digit code
+  verifyEmail: async (tokenOrCode) => {
+    const isCode = typeof tokenOrCode === 'string' && /^\d{6}$/.test(tokenOrCode.trim());
+    const payload = isCode ? { code: tokenOrCode.trim() } : { token: tokenOrCode.trim() };
+    const res = await authApi.verifyEmail(payload);
     const data = res.data || res;
     if (get().user) {
       set({ user: { ...get().user, is_verified: true } });

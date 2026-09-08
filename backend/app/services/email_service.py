@@ -279,10 +279,11 @@ The FinTrack Team
         cls,
         to_email: str,
         verification_token: str,
+        otp_code: Optional[str] = None,
         user_name: Optional[str] = None,
     ) -> bool:
         """
-        Constructs and delivers an email verification message for new user registration.
+        Constructs and delivers an email verification message with both 1-click link and 6-digit OTP code.
         """
         frontend_base = settings.FRONTEND_URL.rstrip("/")
         verify_link = f"{frontend_base}/verify-email?token={verification_token}"
@@ -290,20 +291,29 @@ The FinTrack Team
 
         subject = "Verify Your FinTrack Email Address"
 
+        otp_text_section = f"\nYour 6-Digit Verification Code: {otp_code}\n" if otp_code else ""
+
         plain_text = f"""Hello {greeting_name},
 
 Welcome to FinTrack! Please verify your email address to complete your registration and secure your account.
-
-Click the link below to verify your email:
+{otp_text_section}
+You can verify your email by entering the 6-digit code above or by clicking the link below:
 {verify_link}
 
-This verification link will expire in {settings.VERIFICATION_TOKEN_EXPIRE_HOURS} hours.
+This verification code and link will expire in {settings.VERIFICATION_TOKEN_EXPIRE_HOURS} hours.
 
 If you did not create a FinTrack account, please ignore this email.
 
 Best regards,
 The FinTrack Team
 """
+
+        otp_html_section = f"""
+      <div style="text-align: center; margin: 24px 0; padding: 20px; background: #0b0f19; border: 1px dashed #10b981; border-radius: 14px;">
+        <div style="font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; font-weight: 600;">6-Digit Verification Code</div>
+        <div style="font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #10b981; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;">{otp_code}</div>
+      </div>
+""" if otp_code else ""
 
         html_body = f"""<!DOCTYPE html>
 <html lang="en">
@@ -359,11 +369,11 @@ The FinTrack Team
       font-size: 15px;
       line-height: 1.6;
       color: #94a3b8;
-      margin-bottom: 28px;
+      margin-bottom: 20px;
     }}
     .btn-wrapper {{
       text-align: center;
-      margin: 32px 0;
+      margin: 28px 0;
     }}
     .btn {{
       display: inline-block;
@@ -416,13 +426,14 @@ The FinTrack Team
     <div class="content">
       <div class="greeting">Welcome to FinTrack, {greeting_name}!</div>
       <div class="message">
-        Thank you for creating an account. Please click the button below to verify your email address and activate all features:
+        Thank you for creating an account. Enter the 6-digit verification code below or click the button to verify your email and activate your account:
       </div>
+      {otp_html_section}
       <div class="btn-wrapper">
-        <a href="{verify_link}" class="btn" target="_blank">Verify My Email</a>
+        <a href="{verify_link}" class="btn" target="_blank">Verify My Email (1-Click)</a>
       </div>
       <div class="notice">
-        <strong>Note:</strong> This verification link is valid for <strong>{settings.VERIFICATION_TOKEN_EXPIRE_HOURS} hours</strong>. If you did not sign up for a FinTrack account, you can safely ignore this email.
+        <strong>Note:</strong> This verification code and link are valid for <strong>{settings.VERIFICATION_TOKEN_EXPIRE_HOURS} hours</strong>. If you did not sign up for a FinTrack account, you can safely ignore this email.
       </div>
       <div class="fallback-url">
         If the button above does not work, copy and paste this URL into your browser:<br>
@@ -437,6 +448,10 @@ The FinTrack Team
 </body>
 </html>
 """
+        if not settings.SMTP_PASSWORD or not settings.SMTP_PASSWORD.strip():
+            logger.info(
+                f"[Email Dev Mode] Verification code for <{to_email}>: OTP={otp_code or 'N/A'}, Link={verify_link}"
+            )
 
         return await cls.send_email(
             to_email=to_email,

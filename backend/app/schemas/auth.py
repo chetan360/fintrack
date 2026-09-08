@@ -5,6 +5,21 @@ from typing import Optional
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 
+DISPOSABLE_EMAIL_DOMAINS = {
+    # Common disposable / temporary email domains
+    "mailinator.com", "tempmail.com", "temp-mail.org", "10minutemail.com",
+    "10minutemail.net", "guerrillamail.com", "guerrillamail.net", "guerrillamail.org",
+    "throwawaymail.com", "fakeinbox.com", "sharklasers.com", "yopmail.com",
+    "yopmail.fr", "yopmail.net", "dispostable.com", "trashmail.com",
+    "trashmail.net", "trashmail.org", "getairmail.com", "mohmal.com",
+    "fakemailgenerator.com", "crazymailing.com", "generator.email",
+    "emailondeck.com", "maildrop.cc", "dropmail.me", "nada.ltd",
+    "inboxkitten.com", "getnada.com", "mytemp.email", "tempinbox.com",
+    "disposablemail.com", "burnermail.io", "tempail.com", "trash-mail.com",
+    "mohmal.in", "tmail.ws", "tempmailaddress.com", "throwawayemailaddress.com",
+}
+
+
 class RegisterRequest(BaseModel):
     email: EmailStr = Field(..., description="User email address")
     password: str = Field(..., min_length=8, max_length=128, description="Account password (min 8 characters)")
@@ -14,7 +29,15 @@ class RegisterRequest(BaseModel):
     @classmethod
     def normalize_email(cls, v: str) -> str:
         if isinstance(v, str):
-            return v.strip().lower()
+            clean = v.strip().lower()
+            if "@" in clean:
+                domain = clean.split("@", 1)[1]
+                # Check top-level domain syntax
+                if "." not in domain or len(domain.split(".")[-1]) < 2:
+                    raise ValueError("Please provide a valid email domain (e.g. user@example.com).")
+                if domain in DISPOSABLE_EMAIL_DOMAINS or any(domain.endswith(f".{d}") for d in DISPOSABLE_EMAIL_DOMAINS):
+                    raise ValueError("Temporary or disposable email addresses are not allowed. Please use a valid personal or work email.")
+            return clean
         return v
 
     @field_validator("password")
@@ -109,7 +132,14 @@ class UserUpdateRequest(BaseModel):
 
 
 class VerifyEmailRequest(BaseModel):
-    token: str = Field(..., min_length=10, description="Email verification token")
+    token: Optional[str] = Field(None, description="Email verification link token")
+    code: Optional[str] = Field(None, min_length=6, max_length=6, description="6-digit email verification OTP code")
+
+    @model_validator(mode="after")
+    def ensure_token_or_code(self) -> "VerifyEmailRequest":
+        if not self.token and not self.code:
+            raise ValueError("Either verification token or 6-digit verification code is required.")
+        return self
 
 
 class ResendVerificationRequest(BaseModel):
