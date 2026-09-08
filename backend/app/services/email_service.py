@@ -2,7 +2,7 @@ import logging
 from email.header import Header
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from email.utils import formataddr
+from email.utils import formataddr, formatdate, make_msgid
 from typing import Optional
 
 import aiosmtplib
@@ -81,6 +81,8 @@ class EmailService:
             message["Subject"] = Header(subject, "utf-8")
             message["From"] = formataddr((str(Header(settings.SMTP_FROM_NAME, "utf-8")), settings.SMTP_FROM_EMAIL))
             message["To"] = to_email
+            message["Date"] = formatdate(localtime=True)
+            message["Message-ID"] = make_msgid(domain=settings.SMTP_FROM_EMAIL.split("@")[-1] if "@" in settings.SMTP_FROM_EMAIL else "fintrack.app")
 
             message.attach(MIMEText(plain_body, "plain", "utf-8"))
             message.attach(MIMEText(html_content, "html", "utf-8"))

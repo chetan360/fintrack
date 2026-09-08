@@ -1261,18 +1261,26 @@
   - Updated `useAuthStore.js` and `auth.py` endpoints to support code and token verification interchangeably.
 
 ### 2. Testing & Quality Verification
-- **Backend Pytest Suite:** **62 of 62 tests passed** (100% pass rate across all test suites, including `test_disposable_fake_email_rejected` and `test_email_verification_with_6_digit_otp`).
+- **Backend Pytest Suite:** **63 of 63 tests passed** (100% pass rate across all test suites, including `test_disposable_fake_email_rejected` and `test_email_verification_with_6_digit_otp`).
 - **Frontend Vitest Suite:** **74 of 74 tests passed** (100% pass rate across 12 test suites).
 - **Rule Compliance:** 100% compliance with all AGENTS.md rules (no inline styles, Tailwind CSS only, no secrets exposed, PostgreSQL isolation maintained).
 
+---
 
+## Milestone Completed: Atomic 2-Step Pre-Registration OTP Flow & Zero Fake Accounts in PostgreSQL
 
-
-
-
-
-
-
-
-
-
+### 1. Work Completed
+- **Atomic 2-Step Pre-Registration Architecture:**
+  - Designed and implemented a pre-registration verification flow where **no `User` record is created in PostgreSQL until the 6-digit OTP is verified**.
+  - Added `POST /api/v1/auth/send-registration-otp` endpoint and `AuthService.send_registration_otp` to validate credentials and store pending verification tokens linked directly to `email` before user record creation.
+  - Added Alembic migration `e3f4a5b6c7d8_add_email_to_verification_tokens.py` to support pre-registration tokens (`user_id` nullable, added `email` index).
+  - Updated `POST /api/v1/auth/register` to verify the 6-digit OTP code before inserting the new verified user and issuing JWT authentication tokens.
+- **Frontend 2-Step Interactive Registration UI (`RegisterPage.jsx`):**
+  - **Step 1 (Details Form):** Captures Name, Email, Password, and Confirm Password with instant disposable domain blocking. Dispatches 6-digit OTP.
+  - **Step 2 (OTP Verification):** Dedicated 6-digit code entry with auto-focus, numeric filtering, 60s cooldown resend timer, and ability to return to Step 1 to change details.
+- **RFC-5322 Compliant Email Headers & SMTP Mocking:**
+  - Added standard `Date` and `Message-ID` headers in `EmailService.send_email` for optimal inbox deliverability.
+  - Configured autouse SMTP network mock in `backend/tests/conftest.py` so automated tests do not send network requests to fake test domains or cause bounce notifications.
+- **Verification & Testing:**
+  - Added `test_pre_registration_otp_flow_zero_fake_users_in_db` verifying that no row is created in `users` until valid OTP is provided.
+  - All 63 backend tests and 74 frontend tests verified passing.

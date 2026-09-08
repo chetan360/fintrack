@@ -15,6 +15,7 @@ from app.schemas.auth import (
     RegisterRequest,
     ResendVerificationRequest,
     ResetPasswordRequest,
+    SendRegistrationOtpRequest,
     SessionResponse,
     TokenResponse,
     UserResponse,
@@ -60,6 +61,39 @@ def clear_refresh_cookie(response: Response) -> None:
 
 
 @router.post(
+    "/send-registration-otp",
+    response_model=ApiResponse[dict],
+    summary="Send a 6-digit registration verification OTP to email before creating account",
+)
+@limiter.limit("5/minute")
+async def send_registration_otp(
+    request: Request,
+    payload: SendRegistrationOtpRequest,
+    background_tasks: BackgroundTasks,
+    session: AsyncSession = Depends(get_db),
+):
+    email_clean = payload.email.strip().lower()
+    raw_token, otp_code = await AuthService.send_registration_otp(
+        session=session,
+        email=email_clean,
+        full_name=payload.full_name,
+    )
+
+    background_tasks.add_task(
+        EmailService.send_verification_email,
+        to_email=email_clean,
+        verification_token=raw_token,
+        otp_code=otp_code,
+        user_name=payload.full_name,
+    )
+
+    return ApiResponse(
+        data={"email": email_clean, "email_sent": True},
+        message="A 6-digit verification code has been sent to your email.",
+    )
+
+
+@router.post(
     "/register",
     response_model=ApiResponse[TokenResponse],
     status_code=status.HTTP_201_CREATED,
@@ -83,17 +117,18 @@ async def register(
     )
     set_refresh_cookie(response, raw_refresh)
 
-    # Generate email verification token & 6-digit OTP, and dispatch email in background
-    verification_token, otp_code = await AuthService.create_email_verification(session, user.id)
-    await session.commit()
+    # If registered without OTP (e.g. testing), dispatch verification email in background
+    if not user.is_verified:
+        verification_token, otp_code = await AuthService.create_email_verification(session, user_id=user.id, email=user.email)
+        await session.commit()
 
-    background_tasks.add_task(
-        EmailService.send_verification_email,
-        to_email=user.email,
-        verification_token=verification_token,
-        otp_code=otp_code,
-        user_name=user.full_name,
-    )
+        background_tasks.add_task(
+            EmailService.send_verification_email,
+            to_email=user.email,
+            verification_token=verification_token,
+            otp_code=otp_code,
+            user_name=user.full_name,
+        )
 
     token_data = TokenResponse(
         access_token=access_token,
@@ -108,9 +143,14 @@ async def register(
             created_at=user.created_at,
         ),
     )
+    msg = (
+        "Account created and verified successfully."
+        if user.is_verified
+        else "Account created successfully. A verification email has been sent to your inbox."
+    )
     return ApiResponse(
         data=token_data,
-        message="Account created successfully. A verification email has been sent to your inbox.",
+        message=msg,
     )
 
 

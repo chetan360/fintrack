@@ -14,6 +14,7 @@ vi.mock('../api/endpoints/auth', () => ({
   authApi: {
     login: vi.fn(),
     register: vi.fn(),
+    sendRegistrationOtp: vi.fn(),
     googleAuth: vi.fn(),
     refresh: vi.fn(),
     logout: vi.fn(),
@@ -69,11 +70,14 @@ describe('Authentication Pages & Store', () => {
     });
   });
 
-  it('RegisterPage validates password match and length', async () => {
+  it('RegisterPage sends OTP and completes 2-step verification', async () => {
+    authApi.sendRegistrationOtp.mockResolvedValueOnce({
+      data: { email: 'newuser@example.com', email_sent: true },
+    });
     authApi.register.mockResolvedValueOnce({
       data: {
         access_token: 'reg_jwt_token',
-        user: { id: 'u2', email: 'newuser@example.com', full_name: 'New User' },
+        user: { id: 'u2', email: 'newuser@example.com', full_name: 'New User', is_verified: true },
       },
     });
 
@@ -98,13 +102,29 @@ describe('Authentication Pages & Store', () => {
       target: { value: 'Secret123!' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Create Account/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue & Verify Email/i }));
+
+    await waitFor(() => {
+      expect(authApi.sendRegistrationOtp).toHaveBeenCalledWith({
+        email: 'newuser@example.com',
+        full_name: 'New User',
+      });
+      expect(screen.getByRole('heading', { name: /Verify Your Email/i })).toBeInTheDocument();
+    });
+
+    // Step 2: Enter 6-digit OTP code
+    fireEvent.change(screen.getByPlaceholderText(/123456/i), {
+      target: { value: '654321' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Verify & Create Account/i }));
 
     await waitFor(() => {
       expect(authApi.register).toHaveBeenCalledWith({
         email: 'newuser@example.com',
         password: 'Secret123!',
         full_name: 'New User',
+        otp_code: '654321',
       });
       expect(useAuthStore.getState().isAuthenticated).toBe(true);
     });

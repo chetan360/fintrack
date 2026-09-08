@@ -1,6 +1,7 @@
 import apiClient from '../client';
 
 export const authApi = {
+  sendRegistrationOtp: (payload) => apiClient.post('/auth/send-registration-otp', payload),
   register: (payload) => apiClient.post('/auth/register', payload),
   login: (payload) => apiClient.post('/auth/login', payload),
   googleAuth: (payload) => apiClient.post('/auth/google', payload),

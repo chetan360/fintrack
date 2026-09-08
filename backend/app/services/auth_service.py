@@ -52,6 +52,66 @@ class AuthService:
         await session.flush()
 
     @classmethod
+    async def send_registration_otp(
+        cls,
+        session: AsyncSession,
+        email: str,
+        full_name: Optional[str] = None,
+    ) -> Tuple[str, str]:
+        """
+        Validates that the email is not already registered, invalidates previous OTPs
+        for this email, stores a 6-digit OTP code in email_verification_tokens with user_id=None,
+        and returns (raw_token, otp_code).
+        No user record is created in PostgreSQL at this step!
+        """
+        email_clean = email.strip().lower()
+
+        # Check existing user
+        res = await session.execute(select(User).where(User.email == email_clean))
+        existing_user = res.scalar_one_or_none()
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="An account with this email address already exists. Please sign in.",
+            )
+
+        now = datetime.now(timezone.utc)
+        # Invalidate any previously active tokens for this email
+        await session.execute(
+            update(EmailVerificationToken)
+            .where(
+                EmailVerificationToken.email == email_clean,
+                EmailVerificationToken.used_at.is_(None),
+            )
+            .values(used_at=now)
+        )
+
+        raw_token = generate_secure_random_token(32)
+        otp_code = f"{secrets.randbelow(900000) + 100000}"
+        expires_at = now + timedelta(hours=settings.VERIFICATION_TOKEN_EXPIRE_HOURS)
+
+        # Pre-registration token records linked to email (user_id is None)
+        session.add(
+            EmailVerificationToken(
+                user_id=None,
+                email=email_clean,
+                token_hash=hash_token(raw_token),
+                expires_at=expires_at,
+            )
+        )
+        session.add(
+            EmailVerificationToken(
+                user_id=None,
+                email=email_clean,
+                token_hash=hash_token(otp_code),
+                expires_at=expires_at,
+            )
+        )
+
+        await session.commit()
+        return raw_token, otp_code
+
+    @classmethod
     async def register_user(
         cls,
         session: AsyncSession,
@@ -60,8 +120,9 @@ class AuthService:
         ip_address: Optional[str] = None,
     ) -> Tuple[User, str, str]:
         """
-        Registers a new user with email and password, seeds their starter categories,
-        and creates an authenticated session.
+        Registers a new user with email and password.
+        If payload.otp_code is provided, validates the OTP code before creating the user row and sets is_verified=True.
+        Seeds standard starter categories and creates an authenticated session.
         """
         email_clean = payload.email.strip().lower()
 
@@ -74,13 +135,45 @@ class AuthService:
                 detail="An account with this email address already exists.",
             )
 
+        is_verified_initial = False
+        now = datetime.now(timezone.utc)
+
+        # If OTP code is provided, validate it against active pre-registration tokens for this email
+        if payload.otp_code:
+            otp_hashed = hash_token(payload.otp_code.strip())
+            token_res = await session.execute(
+                select(EmailVerificationToken).where(
+                    EmailVerificationToken.email == email_clean,
+                    EmailVerificationToken.token_hash == otp_hashed,
+                    EmailVerificationToken.used_at.is_(None),
+                    EmailVerificationToken.expires_at > now,
+                )
+            )
+            valid_token = token_res.scalar_one_or_none()
+            if not valid_token:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Invalid or expired verification code. Please request a new code.",
+                )
+
+            # Mark active tokens for this email as used
+            await session.execute(
+                update(EmailVerificationToken)
+                .where(
+                    EmailVerificationToken.email == email_clean,
+                    EmailVerificationToken.used_at.is_(None),
+                )
+                .values(used_at=now)
+            )
+            is_verified_initial = True
+
         hashed_pw = hash_password(payload.password)
         new_user = User(
             email=email_clean,
             hashed_password=hashed_pw,
             full_name=payload.full_name.strip() if payload.full_name else None,
             is_active=True,
-            is_verified=False,
+            is_verified=is_verified_initial,
         )
         session.add(new_user)
         await session.flush()
@@ -486,7 +579,8 @@ class AuthService:
     async def create_email_verification(
         cls,
         session: AsyncSession,
-        user_id: uuid.UUID,
+        user_id: Optional[uuid.UUID] = None,
+        email: Optional[str] = None,
     ) -> Tuple[str, str]:
         """
         Generates a secure email verification link token and a 6-digit numeric OTP for the user.
@@ -494,15 +588,25 @@ class AuthService:
         Returns (raw_token, otp_code).
         """
         now = datetime.now(timezone.utc)
-        # Mark existing active tokens as used/invalidated
-        await session.execute(
-            update(EmailVerificationToken)
-            .where(
-                EmailVerificationToken.user_id == user_id,
-                EmailVerificationToken.used_at.is_(None),
+        if user_id:
+            await session.execute(
+                update(EmailVerificationToken)
+                .where(
+                    EmailVerificationToken.user_id == user_id,
+                    EmailVerificationToken.used_at.is_(None),
+                )
+                .values(used_at=now)
             )
-            .values(used_at=now)
-        )
+        if email:
+            email_clean = email.strip().lower()
+            await session.execute(
+                update(EmailVerificationToken)
+                .where(
+                    EmailVerificationToken.email == email_clean,
+                    EmailVerificationToken.used_at.is_(None),
+                )
+                .values(used_at=now)
+            )
 
         raw_token = generate_secure_random_token(32)
         otp_code = f"{secrets.randbelow(900000) + 100000}"
@@ -512,6 +616,7 @@ class AuthService:
         session.add(
             EmailVerificationToken(
                 user_id=user_id,
+                email=email.strip().lower() if email else None,
                 token_hash=hash_token(raw_token),
                 expires_at=expires_at,
             )
@@ -521,6 +626,7 @@ class AuthService:
         session.add(
             EmailVerificationToken(
                 user_id=user_id,
+                email=email.strip().lower() if email else None,
                 token_hash=hash_token(otp_code),
                 expires_at=expires_at,
             )
@@ -552,19 +658,32 @@ class AuthService:
                 detail="Invalid or expired verification code or link. Please request a new verification email.",
             )
 
-        # Mark all active verification tokens for this user as used
-        await session.execute(
-            update(EmailVerificationToken)
-            .where(
-                EmailVerificationToken.user_id == record.user_id,
-                EmailVerificationToken.used_at.is_(None),
+        # Mark all active verification tokens for this user or email as used
+        if record.user_id:
+            await session.execute(
+                update(EmailVerificationToken)
+                .where(
+                    EmailVerificationToken.user_id == record.user_id,
+                    EmailVerificationToken.used_at.is_(None),
+                )
+                .values(used_at=now)
             )
-            .values(used_at=now)
-        )
+            user_res = await session.execute(select(User).where(User.id == record.user_id))
+            user = user_res.scalar_one_or_none()
+        elif record.email:
+            await session.execute(
+                update(EmailVerificationToken)
+                .where(
+                    EmailVerificationToken.email == record.email,
+                    EmailVerificationToken.used_at.is_(None),
+                )
+                .values(used_at=now)
+            )
+            user_res = await session.execute(select(User).where(User.email == record.email))
+            user = user_res.scalar_one_or_none()
+        else:
+            user = None
 
-        # Retrieve and verify user
-        user_res = await session.execute(select(User).where(User.id == record.user_id))
-        user = user_res.scalar_one_or_none()
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -584,8 +703,8 @@ class AuthService:
         user_id: Optional[uuid.UUID] = None,
     ) -> Optional[Tuple[str, str, str, Optional[str]]]:
         """
-        Generates a new email verification token and OTP for the user.
-        Returns (raw_token, otp_code, email, full_name) if user exists and is unverified, else None.
+        Generates a new email verification token and OTP for the user or pre-registration email.
+        Returns (raw_token, otp_code, email, full_name) if valid, else None.
         """
         user = None
         if user_id:
@@ -596,12 +715,15 @@ class AuthService:
             res = await session.execute(select(User).where(User.email == email_clean))
             user = res.scalar_one_or_none()
 
-        if not user:
-            return None  # Shield against user enumeration
+        if user:
+            if user.is_verified:
+                return None  # Already verified
+            raw_token, otp_code = await cls.create_email_verification(session, user_id=user.id, email=user.email)
+            await session.commit()
+            return raw_token, otp_code, user.email, user.full_name
+        elif email:
+            email_clean = email.strip().lower()
+            raw_token, otp_code = await cls.send_registration_otp(session, email=email_clean)
+            return raw_token, otp_code, email_clean, None
 
-        if user.is_verified:
-            return None  # Already verified
-
-        raw_token, otp_code = await cls.create_email_verification(session, user.id)
-        await session.commit()
-        return raw_token, otp_code, user.email, user.full_name
+        return None

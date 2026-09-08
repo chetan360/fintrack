@@ -15,6 +15,7 @@ class EmailVerificationToken(Base):
     __table_args__ = (
         Index("ix_email_verification_tokens_token_hash", "token_hash"),
         Index("ix_email_verification_tokens_user_id", "user_id"),
+        Index("ix_email_verification_tokens_email", "email"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -22,10 +23,14 @@ class EmailVerificationToken(Base):
         primary_key=True,
         default=uuid.uuid4,
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(
+    user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
+    )
+    email: Mapped[Optional[str]] = mapped_column(
+        String(255),
+        nullable=True,
     )
     token_hash: Mapped[str] = mapped_column(
         String(64),
@@ -47,7 +52,7 @@ class EmailVerificationToken(Base):
     )
 
     # Relationships
-    user: Mapped["User"] = relationship(
+    user: Mapped[Optional["User"]] = relationship(
         "User",
         back_populates="email_verification_tokens",
         lazy="selectin",

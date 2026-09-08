@@ -112,11 +112,25 @@ export const useAuthStore = create(
     }
   },
 
-  // Register new account
-  register: async (email, password, full_name) => {
+  // Send 6-digit OTP for pre-registration
+  sendRegistrationOtp: async (email, full_name) => {
     set({ isAuthLoading: true, authError: null });
     try {
-      const res = await authApi.register({ email, password, full_name });
+      const res = await authApi.sendRegistrationOtp({ email, full_name });
+      set({ isAuthLoading: false });
+      return { success: true, data: res.data || res };
+    } catch (err) {
+      const msg = err.message || 'Failed to send verification code. Please try again.';
+      set({ authError: msg, isAuthLoading: false });
+      return { success: false, error: msg };
+    }
+  },
+
+  // Register new account (with verified 6-digit OTP code)
+  register: async (email, password, full_name, otp_code) => {
+    set({ isAuthLoading: true, authError: null });
+    try {
+      const res = await authApi.register({ email, password, full_name, otp_code });
       const { user, access_token } = res.data || res;
       set({
         user,

@@ -20,9 +20,8 @@ DISPOSABLE_EMAIL_DOMAINS = {
 }
 
 
-class RegisterRequest(BaseModel):
+class SendRegistrationOtpRequest(BaseModel):
     email: EmailStr = Field(..., description="User email address")
-    password: str = Field(..., min_length=8, max_length=128, description="Account password (min 8 characters)")
     full_name: Optional[str] = Field(None, max_length=100, description="Full display name")
 
     @field_validator("email", mode="before")
@@ -32,7 +31,27 @@ class RegisterRequest(BaseModel):
             clean = v.strip().lower()
             if "@" in clean:
                 domain = clean.split("@", 1)[1]
-                # Check top-level domain syntax
+                if "." not in domain or len(domain.split(".")[-1]) < 2:
+                    raise ValueError("Please provide a valid email domain (e.g. user@example.com).")
+                if domain in DISPOSABLE_EMAIL_DOMAINS or any(domain.endswith(f".{d}") for d in DISPOSABLE_EMAIL_DOMAINS):
+                    raise ValueError("Temporary or disposable email addresses are not allowed. Please use a valid personal or work email.")
+            return clean
+        return v
+
+
+class RegisterRequest(BaseModel):
+    email: EmailStr = Field(..., description="User email address")
+    password: str = Field(..., min_length=8, max_length=128, description="Account password (min 8 characters)")
+    full_name: Optional[str] = Field(None, max_length=100, description="Full display name")
+    otp_code: Optional[str] = Field(None, min_length=6, max_length=6, description="6-digit email verification OTP code")
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        if isinstance(v, str):
+            clean = v.strip().lower()
+            if "@" in clean:
+                domain = clean.split("@", 1)[1]
                 if "." not in domain or len(domain.split(".")[-1]) < 2:
                     raise ValueError("Please provide a valid email domain (e.g. user@example.com).")
                 if domain in DISPOSABLE_EMAIL_DOMAINS or any(domain.endswith(f".{d}") for d in DISPOSABLE_EMAIL_DOMAINS):

@@ -15,8 +15,30 @@ from app.models.user import User
 from app.models.category import Category
 from app.models.expense import Expense
 from app.models.budget import Budget
+from app.models.refresh_token import RefreshToken
+from app.models.password_reset import PasswordResetToken
+from app.api.dependencies import limiter
+from app.services.email_service import EmailService
 from app.services.auth_service import AuthService
 from app.main import app
+
+
+@pytest_asyncio.fixture(scope="function", autouse=True)
+async def mock_smtp_network_for_tests(monkeypatch):
+    """
+    Autouse fixture that:
+    1. Mocks aiosmtplib.send to prevent tests from dispatching real network SMTP emails
+       to dummy/test domains (@fintrack.app, etc.), eliminating bounce-back emails to developer inbox.
+    2. Disables slowapi rate limiting during test execution so rapid test runs don't hit 429.
+    """
+    limiter.enabled = False
+
+    async def _mock_aiosmtplib_send(*args, **kwargs):
+        return {}
+
+    monkeypatch.setattr("aiosmtplib.send", _mock_aiosmtplib_send)
+    yield
+    limiter.enabled = True
 
 
 @pytest_asyncio.fixture(scope="session", autouse=True)

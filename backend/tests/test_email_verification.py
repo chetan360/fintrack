@@ -13,6 +13,86 @@ from app.services.email_service import EmailService
 
 
 @pytest.mark.asyncio
+async def test_pre_registration_otp_flow_zero_fake_users_in_db(client: AsyncClient):
+    """
+    Validates that:
+    1. Requesting an OTP does NOT insert any User into the database (prevents ghost/fake accounts).
+    2. Registering with an invalid OTP fails and does NOT create a User in the database.
+    3. Registering with the valid OTP successfully creates a verified User account directly in the database.
+    """
+    unique_email = f"prereg_{uuid.uuid4().hex[:8]}@fintrack.app"
+    test_engine = create_async_engine(settings.test_database_url, poolclass=NullPool)
+    session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
+
+    # 1. Send pre-registration OTP
+    otp_res = await client.post(
+        "/api/v1/auth/send-registration-otp",
+        json={"email": unique_email, "full_name": "Pre-Reg User"},
+    )
+    assert otp_res.status_code == 200
+    assert otp_res.json()["data"]["email_sent"] is True
+
+    # 2. Verify: NO User record exists in the database
+    async with session_factory() as session:
+        user_res = await session.execute(select(User).where(User.email == unique_email.lower()))
+        assert user_res.scalar_one_or_none() is None
+
+        # Fetch the generated OTP token record
+        token_res = await session.execute(
+            select(EmailVerificationToken).where(
+                EmailVerificationToken.email == unique_email.lower(),
+                EmailVerificationToken.used_at.is_(None),
+            )
+        )
+        tokens = token_res.scalars().all()
+        assert len(tokens) >= 1
+
+        # Generate a known valid OTP for testing registration
+        raw_token, otp_code = await AuthService.send_registration_otp(session, unique_email, "Pre-Reg User")
+
+    # 3. Attempt registration with wrong OTP code -> MUST fail and NOT create User
+    bad_reg_res = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": unique_email,
+            "password": "ValidPassword123!",
+            "full_name": "Pre-Reg User",
+            "otp_code": "000000",
+        },
+    )
+    assert bad_reg_res.status_code == 400
+    assert "Invalid or expired" in bad_reg_res.json()["error"]["message"]
+
+    async with session_factory() as session:
+        user_res = await session.execute(select(User).where(User.email == unique_email.lower()))
+        assert user_res.scalar_one_or_none() is None
+
+    # 4. Attempt registration with valid OTP code -> MUST succeed with is_verified=True
+    good_reg_res = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": unique_email,
+            "password": "ValidPassword123!",
+            "full_name": "Pre-Reg User",
+            "otp_code": otp_code,
+        },
+    )
+    assert good_reg_res.status_code == 201
+    user_data = good_reg_res.json()["data"]["user"]
+    assert user_data["email"] == unique_email.lower()
+    assert user_data["is_verified"] is True
+
+    # 5. Check database state
+    async with session_factory() as session:
+        user_res = await session.execute(select(User).where(User.email == unique_email.lower()))
+        db_user = user_res.scalar_one_or_none()
+        assert db_user is not None
+        assert db_user.is_verified is True
+
+    await test_engine.dispose()
+
+
+@pytest.mark.asyncio
 async def test_email_verification_flow(client: AsyncClient):
     unique_email = f"verify_{uuid.uuid4().hex[:8]}@fintrack.app"
     payload = {
@@ -45,7 +125,7 @@ async def test_email_verification_flow(client: AsyncClient):
         assert len(token_records) >= 1
 
         # Create a fresh token pair (link token and 6-digit OTP code)
-        raw_token, otp_code = await AuthService.create_email_verification(session, user.id)
+        raw_token, otp_code = await AuthService.create_email_verification(session, user.id, user.email)
         await session.commit()
 
     # 3. Attempt verification with an invalid token
@@ -87,7 +167,7 @@ async def test_email_verification_with_6_digit_otp(client: AsyncClient):
     async with session_factory() as session:
         user_res = await session.execute(select(User).where(User.email == unique_email.lower()))
         user = user_res.scalar_one()
-        raw_token, otp_code = await AuthService.create_email_verification(session, user.id)
+        raw_token, otp_code = await AuthService.create_email_verification(session, user.id, user.email)
         await session.commit()
 
     # Verify using 6-digit code
