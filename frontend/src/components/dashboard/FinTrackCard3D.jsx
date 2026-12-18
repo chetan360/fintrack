@@ -85,9 +85,9 @@ export const FinTrackCard3D = ({
   }, [budgetStatus]);
 
   const scoreBadge = useMemo(() => {
-    if (healthScore >= 800) return { text: 'Tier 1 • Excellent', color: 'text-emerald-400 bg-emerald-950/60 border-emerald-500/40' };
-    if (healthScore >= 700) return { text: 'Tier 2 • Healthy', color: 'text-blue-400 bg-blue-950/60 border-blue-500/40' };
-    return { text: 'Tier 3 • Caution', color: 'text-amber-400 bg-amber-950/60 border-amber-500/40' };
+    if (healthScore >= 800) return { text: 'Tier 1 • Excellent', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 border-emerald-500/40' };
+    if (healthScore >= 700) return { text: 'Tier 2 • Healthy', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 border-emerald-500/40' };
+    return { text: 'Tier 3 • Caution', color: 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border-amber-500/40' };
   }, [healthScore]);
 
   return (
@@ -112,31 +112,31 @@ export const FinTrackCard3D = ({
         >
           {/* ==================== FRONT FACE ==================== */}
           <div
-            className="absolute inset-0 rounded-2xl p-5 sm:p-6 backface-hidden flex flex-col justify-between overflow-hidden shadow-2xl border border-slate-700/60 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 text-white"
+            className="absolute inset-0 rounded-2xl p-5 sm:p-6 backface-hidden flex flex-col justify-between overflow-hidden shadow-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950 text-slate-900 dark:text-white"
           >
             {/* Holographic metallic background texture & sheen */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(16,185,129,0.15),transparent_60%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_100%_100%,rgba(99,102,241,0.15),transparent_60%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(147,197,239,0.08),transparent_60%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_100%_100%,rgba(115,115,115,0.08),transparent_60%)]" />
             <div className="absolute -inset-[100%] bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none animate-metallic-glint" />
 
             {/* Top Row: Brand & Contactless Chip */}
             <div className="relative z-10 flex items-center justify-between translate-z-30">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-300 flex items-center justify-center shadow-md">
-                  <Sparkles className="w-4 h-4 text-slate-950" />
+                <div className="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center shadow-md">
+                  <Sparkles className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <span className="text-xs font-black tracking-widest uppercase font-['Outfit'] bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                  <span className="text-xs font-black tracking-widest uppercase font-['Outfit'] text-slate-900 dark:text-white">
                     FinTrack
                   </span>
-                  <span className="ml-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="ml-1 text-[9px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                     Platinum
                   </span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2.5">
-                <Wifi className="w-4 h-4 text-slate-400 rotate-90" />
+                <Wifi className="w-4 h-4 text-slate-600 dark:text-slate-400 rotate-90" />
                 <button
                   type="button"
                   onClick={(e) => {
@@ -144,7 +144,7 @@ export const FinTrackCard3D = ({
                     setIsFlipped(true);
                   }}
                   title="Flip card for health score"
-                  className="p-1 rounded-md bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-all cursor-pointer active:scale-90"
+                  className="p-1 rounded-md bg-white hover:bg-emerald-100 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer active:scale-90"
                 >
                   <RotateCw className="w-3.5 h-3.5" />
                 </button>
@@ -154,38 +154,38 @@ export const FinTrackCard3D = ({
             {/* Middle Row: EMV Metallic Chip & Monthly Spend Readout */}
             <div className="relative z-10 flex items-end justify-between my-auto translate-z-40">
               {/* EMV Metallic Gold Smart Chip */}
-              <div className="w-11 h-8 rounded-md bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 p-0.5 shadow-md border border-amber-300/80 flex flex-col justify-between overflow-hidden relative">
-                <div className="w-full h-[1px] bg-amber-900/40 my-auto" />
-                <div className="absolute inset-x-2 top-0 bottom-0 border-x border-amber-900/40" />
-                <div className="w-2.5 h-2.5 rounded-full border border-amber-900/30 m-auto" />
+              <div className="w-11 h-8 rounded-md bg-emerald-200 p-0.5 border border-emerald-300 flex flex-col justify-between overflow-hidden relative">
+                <div className="w-full h-[1px] bg-emerald-700/40 my-auto" />
+                <div className="absolute inset-x-2 top-0 bottom-0 border-x border-emerald-700/40" />
+                <div className="w-2.5 h-2.5 rounded-full border border-emerald-700/30 m-auto" />
               </div>
 
               <div className="text-right">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-400">
                   Month Spend
                 </span>
-                <p className="text-xl sm:text-2xl font-bold font-['Outfit'] text-white tracking-tight drop-shadow-sm">
+                <p className="text-xl sm:text-2xl font-bold font-['Outfit'] text-slate-900 dark:text-white tracking-tight">
                   <AnimatedCounter value={currentMonthSpent} prefix="₹" />
                 </p>
               </div>
             </div>
 
             {/* Bottom Row: Cardholder Name, Virtual Card Number & Expiry */}
-            <div className="relative z-10 flex items-end justify-between translate-z-30 pt-1 border-t border-slate-800/80">
+            <div className="relative z-10 flex items-end justify-between translate-z-30 pt-1 border-t border-emerald-200 dark:border-emerald-800">
               <div>
-                <span className="text-[9px] font-semibold tracking-wider text-slate-400 uppercase block">
+                <span className="text-[9px] font-semibold tracking-wider text-slate-600 dark:text-slate-400 uppercase block">
                   Cardholder
                 </span>
-                <span className="text-xs font-bold tracking-wider text-slate-200 uppercase font-mono truncate max-w-[170px] block">
+                <span className="text-xs font-bold tracking-wider text-slate-800 dark:text-slate-200 uppercase font-mono truncate max-w-[170px] block">
                   {userName}
                 </span>
               </div>
 
               <div className="text-right">
-                <span className="text-[9px] font-mono tracking-widest text-slate-400 block">
+                <span className="text-[9px] font-mono tracking-widest text-slate-600 dark:text-slate-400 block">
                   •••• 8752
                 </span>
-                <span className="text-[10px] font-mono font-semibold text-slate-300">
+                <span className="text-[10px] font-mono font-semibold text-slate-700 dark:text-slate-300">
                   EXP 12/29
                 </span>
               </div>
@@ -194,10 +194,10 @@ export const FinTrackCard3D = ({
 
           {/* ==================== BACK FACE ==================== */}
           <div
-            className="absolute inset-0 rounded-2xl p-5 sm:p-6 backface-hidden rotate-y-180 flex flex-col justify-between overflow-hidden shadow-2xl border border-slate-700/60 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white"
+            className="absolute inset-0 rounded-2xl p-5 sm:p-6 backface-hidden rotate-y-180 flex flex-col justify-between overflow-hidden shadow-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950 text-slate-900 dark:text-white"
           >
             {/* Magnetic Stripe */}
-            <div className="absolute top-4 left-0 right-0 h-9 bg-slate-950 border-y border-slate-800 flex items-center px-4">
+            <div className="absolute top-4 left-0 right-0 h-9 bg-emerald-200 dark:bg-emerald-900 border-y border-emerald-300 dark:border-emerald-800 flex items-center px-4">
               <span className="text-[8px] font-mono tracking-widest text-slate-600 uppercase">
                 FINTRACK SECURE FINANCIAL TOKEN 3D ENCRYPTED
               </span>
@@ -214,7 +214,7 @@ export const FinTrackCard3D = ({
                   e.stopPropagation();
                   setIsFlipped(false);
                 }}
-                className="p-1 rounded-md bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-all cursor-pointer"
+                className="p-1 rounded-md bg-white hover:bg-emerald-100 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
                 title="Flip back to front"
               >
                 <RotateCw className="w-3.5 h-3.5" />
@@ -222,13 +222,13 @@ export const FinTrackCard3D = ({
             </div>
 
             {/* Financial Health Score Matrix */}
-            <div className="bg-slate-900/80 rounded-xl p-2.5 border border-slate-800 flex items-center justify-between translate-z-30">
+            <div className="bg-white dark:bg-slate-900 rounded-xl p-2.5 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between translate-z-30">
               <div>
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+                <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
                   Financial Health Score
                 </span>
                 <div className="flex items-baseline gap-1.5 mt-0.5">
-                  <span className="text-xl font-bold font-['Outfit'] text-white">
+                  <span className="text-xl font-bold font-['Outfit'] text-slate-900 dark:text-white">
                     {healthScore}
                   </span>
                   <span className="text-[11px] text-slate-500 font-medium">/ 900</span>
@@ -241,7 +241,7 @@ export const FinTrackCard3D = ({
 
             {/* Bottom Controls: Lock Card & Security Check */}
             <div className="flex items-center justify-between text-xs translate-z-30 pt-1">
-              <div className="flex items-center gap-1.5 text-emerald-400 text-[11px] font-medium">
+              <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Zero-Liability Active</span>
               </div>
@@ -254,8 +254,8 @@ export const FinTrackCard3D = ({
                 }}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                   isCardLocked
-                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40'
+                    : 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40'
                 }`}
               >
                 {isCardLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}

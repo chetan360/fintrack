@@ -140,7 +140,7 @@ export const ReceiptScannerModal = ({ isOpen, onClose, onExtractedData = null })
 
   const renderPaymentModeIcon = (mode) => {
     if (mode === 'upi') return <Smartphone className="w-4 h-4 text-emerald-600" />;
-    if (mode === 'card') return <CreditCard className="w-4 h-4 text-sky-600" />;
+    if (mode === 'card') return <CreditCard className="w-4 h-4 text-emerald-600" />;
     if (mode === 'cash') return <Banknote className="w-4 h-4 text-amber-600" />;
     return <FileText className="w-4 h-4 text-slate-500" />;
   };
@@ -157,7 +157,7 @@ export const ReceiptScannerModal = ({ isOpen, onClose, onExtractedData = null })
     >
       <div className="space-y-5">
         {/* Header Description */}
-        <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-500/20 text-slate-700 dark:text-slate-300">
+        <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/10 border border-emerald-500/20 text-slate-700 dark:text-slate-300">
           <div className="p-2 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-emerald-200 dark:border-emerald-800">
             <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400 animate-pulse" />
           </div>

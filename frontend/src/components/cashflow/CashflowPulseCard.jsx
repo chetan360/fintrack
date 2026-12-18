@@ -40,13 +40,13 @@ export const CashflowPulseCard = ({
     <div className="rounded-2xl p-4 sm:p-5 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-xs">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shadow-xs">
             <Wallet className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-['Outfit']">
-                Live Cash-Flow Pulse
+                Cash flow at a glance
               </h2>
               {isRisk && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
@@ -56,7 +56,7 @@ export const CashflowPulseCard = ({
               )}
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Inflows vs outflows, liquid runway & upcoming fixed obligations
+              Current balance, monthly income and upcoming bills.
             </p>
           </div>
         </div>
@@ -82,18 +82,18 @@ export const CashflowPulseCard = ({
       </div>
 
       {/* 4 Cashflow Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-        <SpotlightCard
-          spotlightColor="rgba(99, 102, 241, 0.16)"
-          darkSpotlightColor="rgba(99, 102, 241, 0.24)"
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4 gap-3">
+        <SpotlightCard enableTilt={false}
+          spotlightColor="rgba(128, 149, 173, 0.06)"
+          darkSpotlightColor="rgba(128, 149, 173, 0.08)"
           onClick={onOpenBalanceModal}
           className="p-3.5 cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Liquid Balance
             </span>
-            <Wallet className="w-4 h-4 text-indigo-500" />
+            <Wallet className="w-4 h-4 text-slate-500" />
           </div>
           <p className="mt-1.5 text-xl font-bold text-slate-900 dark:text-white font-['Outfit']">
             <AnimatedCounter value={currentBalance} prefix="₹" />
@@ -103,14 +103,14 @@ export const CashflowPulseCard = ({
           </p>
         </SpotlightCard>
 
-        <SpotlightCard
-          spotlightColor="rgba(16, 185, 129, 0.16)"
-          darkSpotlightColor="rgba(16, 185, 129, 0.24)"
+        <SpotlightCard enableTilt={false}
+          spotlightColor="rgba(55, 124, 184, 0.16)"
+          darkSpotlightColor="rgba(55, 124, 184, 0.24)"
           onClick={onOpenIncomeModal}
           className="p-3.5 cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Month Inflow
             </span>
             <ArrowDownLeft className="w-4 h-4 text-emerald-500" />
@@ -123,13 +123,13 @@ export const CashflowPulseCard = ({
           </p>
         </SpotlightCard>
 
-        <SpotlightCard
-          spotlightColor={netCashflow >= 0 ? 'rgba(16, 185, 129, 0.16)' : 'rgba(244, 63, 94, 0.16)'}
-          darkSpotlightColor={netCashflow >= 0 ? 'rgba(16, 185, 129, 0.24)' : 'rgba(244, 63, 94, 0.24)'}
+        <SpotlightCard enableTilt={false}
+          spotlightColor={netCashflow >= 0 ? 'rgba(55, 124, 184, 0.16)' : 'rgba(244, 63, 94, 0.16)'}
+          darkSpotlightColor={netCashflow >= 0 ? 'rgba(55, 124, 184, 0.24)' : 'rgba(244, 63, 94, 0.24)'}
           className="p-3.5"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Net Cash Flow
             </span>
             <ArrowUpRight className={`w-4 h-4 ${netCashflow >= 0 ? 'text-emerald-500' : 'text-rose-500'}`} />
@@ -147,17 +147,17 @@ export const CashflowPulseCard = ({
           </p>
         </SpotlightCard>
 
-        <SpotlightCard
-          spotlightColor="rgba(59, 130, 246, 0.16)"
-          darkSpotlightColor="rgba(59, 130, 246, 0.24)"
+        <SpotlightCard enableTilt={false}
+          spotlightColor="rgba(128, 149, 173, 0.06)"
+          darkSpotlightColor="rgba(128, 149, 173, 0.08)"
           onClick={onOpenRecurring}
           className="p-3.5 cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Cash Runway & Bills
             </span>
-            <Clock className="w-4 h-4 text-blue-500" />
+            <Clock className="w-4 h-4 text-slate-500" />
           </div>
           <p className="mt-1.5 text-xl font-bold text-slate-900 dark:text-white font-['Outfit']">
             {runwayDays === null || runwayDays === undefined ? '∞ Stable' : `${runwayDays} days`}

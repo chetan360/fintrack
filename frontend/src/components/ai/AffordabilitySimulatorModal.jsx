@@ -146,9 +146,9 @@ export const AffordabilitySimulatorModal = ({ isOpen, onClose }) => {
     >
       <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden my-auto">
         {/* Header Bar */}
-        <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-r from-teal-50/50 via-white to-indigo-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/20 shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-r from-teal-50/50 via-white to-emerald-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/20 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-teal-500/20">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-600 flex items-center justify-center text-white shadow-lg shadow-teal-500/20">
               <Target className="w-5 h-5" />
             </div>
             <div>
@@ -287,12 +287,12 @@ export const AffordabilitySimulatorModal = ({ isOpen, onClose }) => {
 
               {/* EMI Months Slider/Buttons if EMI is selected */}
               {paymentMethod === 'emi' && (
-                <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 space-y-2.5 animate-in fade-in duration-150">
+                <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-slate-100 dark:border-slate-900/50 space-y-2.5 animate-in fade-in duration-150">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
+                    <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
                       EMI Duration
                     </span>
-                    <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 font-['Outfit']">
+                    <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 font-['Outfit']">
                       ₹{amount ? Math.round(parseFloat(amount) / emiMonths).toLocaleString('en-IN') : 0} / month
                     </span>
                   </div>
@@ -304,8 +304,8 @@ export const AffordabilitySimulatorModal = ({ isOpen, onClose }) => {
                         onClick={() => setEmiMonths(m)}
                         className={`flex-1 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                           emiMonths === m
-                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-indigo-50'
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-emerald-50'
                         }`}
                       >
                         {m}m
@@ -326,7 +326,7 @@ export const AffordabilitySimulatorModal = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-teal-600 via-teal-500 to-indigo-600 hover:from-teal-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-teal-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-sm shadow-lg shadow-teal-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
               >
                 {loading ? (
                   <>
@@ -441,16 +441,16 @@ export const AffordabilitySimulatorModal = ({ isOpen, onClose }) => {
               {result.alternative_strategies && result.alternative_strategies.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <Lightbulb className="w-4 h-4 text-indigo-500" />
+                    <Lightbulb className="w-4 h-4 text-emerald-500" />
                     <span>Smart Alternatives & Roadmap</span>
                   </div>
                   <div className="space-y-2">
                     {result.alternative_strategies.map((alt, idx) => (
                       <div
                         key={idx}
-                        className="flex items-start gap-2.5 p-3 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 text-xs text-slate-700 dark:text-slate-300"
+                        className="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-slate-100 dark:border-slate-900/40 text-xs text-slate-700 dark:text-slate-300"
                       >
-                        <ArrowRight className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                        <ArrowRight className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                         <span>{alt}</span>
                       </div>
                     ))}

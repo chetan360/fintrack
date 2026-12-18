@@ -89,7 +89,7 @@ export const Navbar = () => {
           </div>
 
           <span className="text-sm font-medium text-slate-500 dark:text-slate-400 hidden lg:inline-block">
-            Personal Expense & Live Budget Tracker
+            AI Financial Health & Cash-Flow Copilot
           </span>
         </div>
 

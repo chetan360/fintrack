@@ -125,9 +125,9 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
       <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden my-auto">
         
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-r from-violet-50/50 via-white to-indigo-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-violet-950/20 shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-slate-100 dark:border-slate-800/80 bg-gradient-to-r from-emerald-50/50 via-white to-emerald-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/20 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-violet-500/20">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-emerald-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
               <PieChart className="w-5 h-5" />
             </div>
             <div>
@@ -138,7 +138,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                 >
                   AI 50/30/20 Smart Budget
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-700/50">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-slate-200 dark:border-slate-700/50">
                   Auto-Planner
                 </span>
               </div>
@@ -179,7 +179,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                     placeholder="e.g. 50000 (or leave empty for AI estimate)"
                     value={monthlyIncome}
                     onChange={(e) => setMonthlyIncome(e.target.value)}
-                    className="w-full pl-9 pr-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-violet-500 text-base"
+                    className="w-full pl-9 pr-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base"
                   />
                 </div>
 
@@ -192,8 +192,8 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                       onClick={() => handleQuickIncome(amt)}
                       className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${
                         monthlyIncome === amt.toString()
-                          ? 'bg-violet-600 text-white border-violet-600 shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-violet-400'
+                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
                       }`}
                     >
                       ₹{(amt / 1000).toLocaleString('en-IN')}k
@@ -204,8 +204,8 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                     onClick={() => handleQuickIncome('auto')}
                     className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${
                       monthlyIncome === ''
-                        ? 'bg-violet-600 text-white border-violet-600 shadow-sm'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-violet-400'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
                     }`}
                   >
                     Auto-Estimate
@@ -228,7 +228,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                     }}
                     className={`cursor-pointer p-4 rounded-2xl border transition-all ${
                       lifestyleMode === 'balanced'
-                        ? 'bg-violet-50/80 dark:bg-violet-950/40 border-violet-500 shadow-sm ring-1 ring-violet-500'
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-500 shadow-sm ring-1 ring-emerald-500'
                         : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80 hover:border-slate-300'
                     }`}
                   >
@@ -239,7 +239,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       50% Needs · 30% Wants · 20% Savings
                     </p>
-                    <span className="inline-block mt-2 text-[10px] uppercase font-bold text-violet-600 dark:text-violet-400">
+                    <span className="inline-block mt-2 text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400">
                       Recommended
                     </span>
                   </div>
@@ -298,7 +298,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
               <div className="space-y-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
                 <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <span>Target Savings & Investment Rate</span>
-                  <span className="text-violet-600 dark:text-violet-400 text-sm font-black">
+                  <span className="text-emerald-600 dark:text-emerald-400 text-sm font-black">
                     {savingsPct}% of Income
                   </span>
                 </div>
@@ -309,7 +309,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                   step="5"
                   value={savingsPct}
                   onChange={(e) => setSavingsPct(e.target.value)}
-                  className="w-full accent-violet-600 cursor-pointer"
+                  className="w-full accent-emerald-600 cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-slate-400">
                   <span>10% (Casual)</span>
@@ -323,7 +323,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                 type="button"
                 onClick={handleGenerate}
                 disabled={loading}
-                className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-violet-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
+                className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-600 hover:from-emerald-700 hover:to-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
               >
                 {loading ? (
                   <>
@@ -361,7 +361,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                     <span className="text-xs text-slate-400 uppercase font-bold tracking-wider">
                       Total Monthly Cap
                     </span>
-                    <p className="text-xl font-bold font-['Outfit'] text-violet-300">
+                    <p className="text-xl font-bold font-['Outfit'] text-emerald-300">
                       ₹{parseFloat(planResult.overall_recommended_limit).toLocaleString('en-IN')}
                     </p>
                   </div>
@@ -374,7 +374,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                       style={{
                         width: `${(parseFloat(planResult.needs_allocation) / parseFloat(planResult.monthly_income_basis)) * 100}%`,
                       }}
-                      className="bg-indigo-500 h-full"
+                      className="bg-emerald-500 h-full"
                       title="Needs (50%)"
                     />
                     <div
@@ -394,7 +394,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                   </div>
                   <div className="flex justify-between text-[11px] font-semibold text-slate-300 pt-1">
                     <span className="flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
                       Needs: ₹{Math.round(planResult.needs_allocation).toLocaleString('en-IN')}
                     </span>
                     <span className="flex items-center gap-1">
@@ -410,8 +410,8 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
               </div>
 
               {/* AI Strategic Philosophy Banner */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-violet-50 to-indigo-50 dark:from-violet-950/30 dark:to-indigo-950/30 border border-violet-200 dark:border-violet-800/50 flex items-start gap-3">
-                <Sparkles className="w-5 h-5 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5" />
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-emerald-50 dark:from-emerald-950/30 dark:to-emerald-950/30 border border-slate-200 dark:border-slate-800/50 flex items-start gap-3">
+                <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                   {planResult.ai_financial_philosophy}
                 </p>
@@ -463,7 +463,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                               isNeed
-                                ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300'
+                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
                                 : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'
                             }`}
                           >
@@ -488,7 +488,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                             step="500"
                             value={val}
                             onChange={(e) => handleCategoryLimitChange(key, e.target.value)}
-                            className="w-24 px-2.5 py-1.5 text-xs font-bold text-right rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-1 focus:ring-violet-500"
+                            className="w-24 px-2.5 py-1.5 text-xs font-bold text-right rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-1 focus:ring-emerald-500"
                           />
                         </div>
                       </div>
@@ -511,7 +511,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                   type="button"
                   onClick={handleApplyBudget}
                   disabled={applying}
-                  className="w-full sm:w-2/3 py-3 px-6 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-violet-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
+                  className="w-full sm:w-2/3 py-3 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-600 hover:from-emerald-700 hover:to-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
                 >
                   {applying ? (
                     <>
@@ -550,7 +550,7 @@ export const AutoBudgetGeneratorModal = ({ isOpen, onClose, onBudgetApplied }) =
                     resetAll();
                     openGlobalBudget();
                   }}
-                  className="py-2.5 px-5 rounded-2xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 shadow-md shadow-violet-500/20 transition-all flex items-center justify-center gap-2"
+                  className="py-2.5 px-5 rounded-2xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2"
                 >
                   <Wallet className="w-4 h-4" />
                   <span>View in Budget Manager</span>

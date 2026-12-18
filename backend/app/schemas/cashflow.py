@@ -1,8 +1,8 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import List, Optional
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import List, Literal, Optional
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 VALID_INCOME_SOURCES = ("salary", "freelance", "business", "investment", "refund", "gift", "other")
@@ -238,6 +238,7 @@ class ProjectionEventItem(BaseModel):
     title: str
     rule_type: str  # 'income' | 'expense' | 'stress_test'
     amount: Decimal
+    rule_id: Optional[uuid.UUID] = None
 
 
 class ProjectionDayPoint(BaseModel):
@@ -270,3 +271,164 @@ class CashflowProjectionResponse(BaseModel):
     income_drop_pct: float = 0.0
     extra_monthly_emi: Decimal = Decimal("0.00")
     timeline: List[ProjectionDayPoint] = []
+
+
+class DecisionSimulationRequest(BaseModel):
+    scenario: Literal["purchase", "emergency", "income_delay", "baseline"]
+    amount: Decimal = Field(default=Decimal("0"), ge=0, max_digits=12, decimal_places=2)
+    day_offset: int = Field(default=0, ge=0, le=29)
+    delay_days: int = Field(default=7, ge=1, le=30)
+    delay_income: bool = False
+    daily_saving: Decimal = Field(default=Decimal("0"), ge=0, max_digits=12, decimal_places=2)
+
+    @model_validator(mode="after")
+    def validate_amount(self):
+        if self.scenario in ("purchase", "emergency") and self.amount <= 0:
+            raise ValueError("Enter a positive scenario amount")
+        return self
+
+
+class DecisionDayPoint(BaseModel):
+    date: str
+    label: str
+    baseline: Decimal
+    simulated: Decimal
+    recovery: Decimal
+
+
+class DecisionSimulationResponse(BaseModel):
+    horizon_days: int
+    buffer: Decimal
+    starting_balance: Decimal
+    variable_daily_burn: Decimal
+    baseline_lowest: Decimal
+    scenario_lowest: Decimal
+    recovery_lowest: Decimal
+    first_buffer_breach: Optional[str] = None
+    first_negative_date: Optional[str] = None
+    earliest_purchase_date: Optional[str] = None
+    buffer_gap: Decimal
+    recovery_gap: Decimal
+    applied_daily_saving: Decimal
+    delayed_income_date: Optional[str] = None
+    delayed_income_to: Optional[str] = None
+    delayed_income_amount: Decimal = Decimal("0")
+    timeline: List[DecisionDayPoint]
+    decision_request: Optional[DecisionSimulationRequest] = None
+
+
+class RecoveryPlanRequest(BaseModel):
+    decision: Optional[DecisionSimulationRequest] = None
+    selected_category_ids: List[uuid.UUID] = Field(default_factory=list, max_length=100)
+
+
+class RecoveryOption(BaseModel):
+    category_id: uuid.UUID
+    category_name: str
+    historical_spend: Decimal
+    suggested_cut_percent: int
+    daily_saving: Decimal
+    selected: bool = False
+
+
+class RecoveryPlanResponse(BaseModel):
+    options: List[RecoveryOption]
+    simulation: DecisionSimulationResponse
+    target_daily_saving: Optional[Decimal] = None
+    immediate_gap: Decimal
+    selected_daily_saving: Decimal
+    projected_saving: Decimal
+    first_remaining_breach: Optional[str] = None
+    protected_category_count: int
+
+
+class ExpectedIncomePayment(BaseModel):
+    title: str = Field(min_length=1, max_length=80)
+    amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    day_offset: int = Field(ge=0, le=29)
+    reliable: bool = False
+
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Enter an income payment name")
+        return value.strip()
+
+
+class IncomeResilienceRequest(BaseModel):
+    reliable_income_rule_ids: List[uuid.UUID] = Field(default_factory=list, max_length=100)
+    expected_payments: List[ExpectedIncomePayment] = Field(default_factory=list, max_length=10)
+
+
+class ResilienceIncomeRule(BaseModel):
+    id: uuid.UUID
+    title: str
+    total_expected: Decimal
+    dates: List[str]
+    reliable: bool
+
+
+class ResilienceDayPoint(BaseModel):
+    date: str
+    label: str
+    planned: Decimal
+    reliable: Decimal
+    cash_only: Decimal
+
+
+class ResiliencePathSummary(BaseModel):
+    lowest_balance: Decimal
+    ending_balance: Decimal
+    buffer_gap: Decimal
+    first_buffer_breach: Optional[str] = None
+    first_negative_date: Optional[str] = None
+    runway_days: int
+
+
+class ResilienceBillAlert(BaseModel):
+    date: str
+    bills: List[str]
+    scheduled_outflow: Decimal
+    reliable_balance: Decimal
+    gap: Decimal
+
+
+class IncomeResilienceResponse(BaseModel):
+    horizon_days: int
+    starting_balance: Decimal
+    buffer: Decimal
+    daily_burn: Decimal
+    expected_income: Decimal
+    reliable_income: Decimal
+    uncertain_income: Decimal
+    reliance_percent: float
+    scheduled_sources: List[ResilienceIncomeRule]
+    planned_summary: ResiliencePathSummary
+    reliable_summary: ResiliencePathSummary
+    cash_only_summary: ResiliencePathSummary
+    bill_alerts: List[ResilienceBillAlert]
+    timeline: List[ResilienceDayPoint]
+
+
+class FinancialHealthComponent(BaseModel):
+    key: str
+    label: str
+    points: Optional[float] = None
+    weight: int
+    explanation: str
+
+
+class FinancialHealthResponse(BaseModel):
+    score: Optional[int] = None
+    as_of: str
+    horizon_days: int
+    status: Literal["insufficient_data", "shortfall_risk", "buffer_risk", "income_dependent", "resilient"]
+    components: List[FinancialHealthComponent]
+    current_balance: Decimal
+    cash_buffer: Decimal
+    first_negative_date: Optional[str] = None
+    first_buffer_breach: Optional[str] = None
+    cash_only_runway_days: int
+    projected_buffer_gap: Decimal
+    explanation: str

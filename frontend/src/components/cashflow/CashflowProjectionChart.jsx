@@ -103,7 +103,7 @@ export const CashflowProjectionChart = ({ onOpenRecurring }) => {
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${
               hasCrunch
                 ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
+                : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
             }`}
           >
             <Radar className="w-5 h-5" />
@@ -135,7 +135,7 @@ export const CashflowProjectionChart = ({ onOpenRecurring }) => {
                 onClick={() => setDays(d)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   days === d
-                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-2xs'
+                    ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-2xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -242,7 +242,7 @@ export const CashflowProjectionChart = ({ onOpenRecurring }) => {
                 <span className="font-semibold text-slate-600 dark:text-slate-300">
                   Simulate New Monthly EMI / Bill
                 </span>
-                <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">
                   ₹{Number(extraEmi).toLocaleString('en-IN')}/mo
                 </span>
               </div>
@@ -254,7 +254,7 @@ export const CashflowProjectionChart = ({ onOpenRecurring }) => {
                     onClick={() => setExtraEmi(emi)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
                       extraEmi === emi
-                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -329,27 +329,27 @@ export const CashflowProjectionChart = ({ onOpenRecurring }) => {
                 <linearGradient id="cashflowRadarGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop
                     offset="5%"
-                    stopColor={hasCrunch ? '#f43f5e' : '#10b981'}
+                    stopColor={hasCrunch ? '#f43f5e' : '#4689c4'}
                     stopOpacity={0.35}
                   />
                   <stop
                     offset="95%"
-                    stopColor={hasCrunch ? '#f43f5e' : '#10b981'}
+                    stopColor={hasCrunch ? '#f43f5e' : '#4689c4'}
                     stopOpacity={0.02}
                   />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.2} vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#8095ad" strokeOpacity={0.2} vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: '#94a3b8' }}
+                tick={{ fontSize: 11, fill: '#8095ad' }}
                 tickLine={false}
                 axisLine={false}
                 minTickGap={22}
               />
               <YAxis
                 tickFormatter={formatYAxis}
-                tick={{ fontSize: 11, fill: '#94a3b8' }}
+                tick={{ fontSize: 11, fill: '#8095ad' }}
                 tickLine={false}
                 axisLine={false}
                 width={54}
@@ -370,7 +370,7 @@ export const CashflowProjectionChart = ({ onOpenRecurring }) => {
               <Area
                 type="monotone"
                 dataKey="projected_balance"
-                stroke={hasCrunch ? '#f43f5e' : '#10b981'}
+                stroke={hasCrunch ? '#f43f5e' : '#4689c4'}
                 strokeWidth={2.5}
                 fillOpacity={1}
                 fill="url(#cashflowRadarGradient)"

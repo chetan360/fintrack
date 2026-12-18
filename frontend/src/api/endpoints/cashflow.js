@@ -2,7 +2,11 @@ import apiClient from '../client';
 
 export const cashflowApi = {
   getSummary: () => apiClient.get('/cashflow/summary'),
+  getFinancialHealth: () => apiClient.get('/cashflow/financial-health'),
   getProjection: (params = {}) => apiClient.get('/cashflow/projection', { params }),
+  simulateDecision: (data) => apiClient.post('/cashflow/simulate-decision', data),
+  recoveryPlan: (data) => apiClient.post('/cashflow/recovery-plan', data),
+  incomeResilience: (data) => apiClient.post('/cashflow/income-resilience', data),
   getProfile: () => apiClient.get('/cashflow/profile'),
   updateProfile: (data) => apiClient.put('/cashflow/profile', data),
 

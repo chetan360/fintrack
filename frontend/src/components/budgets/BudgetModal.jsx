@@ -169,7 +169,7 @@ export const BudgetModal = ({ isOpen, onClose, initialCategoryId = null, onBudge
                 onClose();
                 openGlobalAutoBudget();
               }}
-              className="px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-xs transition-all flex items-center gap-1.5 min-h-[44px]"
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-emerald-600 hover:from-emerald-700 hover:to-emerald-700 text-white shadow-xs transition-all flex items-center gap-1.5 min-h-[44px]"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span>AI Auto-Budget</span>
@@ -292,7 +292,7 @@ export const BudgetModal = ({ isOpen, onClose, initialCategoryId = null, onBudge
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
                           isOverall
-                            ? 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300'
+                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                             : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                         }`}
                       >

@@ -14,10 +14,10 @@ const RANK_BADGE_CLASSES = [
 
 const BAR_COLOR_CLASSES = [
   'bg-emerald-500',
-  'bg-blue-500',
-  'bg-purple-500',
-  'bg-amber-500',
-  'bg-pink-500',
+  'bg-[#83b7e5]',
+  'bg-[#2b6099]',
+  'bg-[#5c93c3]',
+  'bg-[#b9d9f5]',
 ];
 
 export const TopCategoriesList = ({ categories = [], isLoading = false }) => {

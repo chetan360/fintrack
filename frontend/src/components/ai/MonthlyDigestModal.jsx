@@ -449,7 +449,7 @@ ${digest.action_plan_next_month?.map((a) => `• ${a}`).join('\n') || '• Conti
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  <Zap className="w-3.5 h-3.5 text-indigo-400" />
+                  <Zap className="w-3.5 h-3.5 text-emerald-400" />
                   <span>Next Month Plan ({digest.action_plan_next_month?.length || 0})</span>
                 </button>
 
@@ -521,13 +521,13 @@ ${digest.action_plan_next_month?.map((a) => `• ${a}`).join('\n') || '• Conti
                   </div>
 
                   {/* Action Plan Card */}
-                  <div className="md:col-span-2 p-5 rounded-2xl bg-gradient-to-r from-indigo-50/70 via-white to-purple-50/70 dark:from-indigo-950/30 dark:via-slate-900 dark:to-purple-950/30 border border-indigo-200/60 dark:border-indigo-800/40 space-y-3">
+                  <div className="md:col-span-2 p-5 rounded-2xl bg-gradient-to-r from-emerald-50/70 via-white to-emerald-50/70 dark:from-emerald-950/30 dark:via-slate-900 dark:to-emerald-950/30 border border-slate-200/60 dark:border-slate-800/40 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-indigo-800 dark:text-indigo-300 font-bold text-sm">
-                        <Zap className="w-4 h-4 text-indigo-500" />
+                      <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-sm">
+                        <Zap className="w-4 h-4 text-emerald-500" />
                         <span>AI Action Plan for Next Month</span>
                       </div>
-                      <span className="text-[10px] uppercase font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400">
                         Strategic Guidance
                       </span>
                     </div>
@@ -535,9 +535,9 @@ ${digest.action_plan_next_month?.map((a) => `• ${a}`).join('\n') || '• Conti
                       {digest.action_plan_next_month?.map((plan, idx) => (
                         <div
                           key={idx}
-                          className="flex items-start gap-2.5 p-3 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-indigo-100 dark:border-indigo-900/40 text-xs text-slate-700 dark:text-slate-300"
+                          className="flex items-start gap-2.5 p-3 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-900/40 text-xs text-slate-700 dark:text-slate-300"
                         >
-                          <ArrowRight className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                          <ArrowRight className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                           <span>{plan}</span>
                         </div>
                       ))}
@@ -625,9 +625,9 @@ ${digest.action_plan_next_month?.map((a) => `• ${a}`).join('\n') || '• Conti
                     digest.action_plan_next_month.map((plan, idx) => (
                       <div
                         key={idx}
-                        className="flex items-start gap-3.5 p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50"
+                        className="flex items-start gap-3.5 p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-slate-200 dark:border-slate-800/50"
                       >
-                        <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                           {idx + 1}
                         </div>
                         <div className="space-y-1">

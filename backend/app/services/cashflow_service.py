@@ -527,7 +527,7 @@ class CashflowService:
             else 0.0
         )
 
-        low_threshold = profile.low_balance_threshold or Decimal("2000.00")
+        low_threshold = profile.low_balance_threshold if profile.low_balance_threshold is not None else Decimal("2000.00")
         is_low_balance_risk = current_bal < low_threshold or (
             (current_bal - upcoming_bills_7d) < low_threshold and upcoming_bills_7d > 0
         )
@@ -589,7 +589,7 @@ class CashflowService:
 
         profile = await CashflowService.get_or_create_profile(session, user_id)
         starting_balance = profile.current_balance or Decimal("0.00")
-        low_threshold = profile.low_balance_threshold or Decimal("2000.00")
+        low_threshold = profile.low_balance_threshold if profile.low_balance_threshold is not None else Decimal("2000.00")
 
         # 30-day trailing expenses to estimate discretionary/variable burn
         thirty_days_ago = ref_today - timedelta(days=29)
@@ -641,16 +641,19 @@ class CashflowService:
 
             for rule in rules:
                 if CashflowService._rule_triggers_on_date(rule, current_date, ref_today, offset):
+                    # An occurrence already logged on this date is included in the current balance.
+                    if rule.last_logged_date == current_date:
+                        continue
                     if rule.rule_type == "income":
                         adj_amt = (rule.amount * (Decimal("1.00") - drop_factor)).quantize(Decimal("0.01"))
                         day_inflow += adj_amt
                         events.append(
-                            ProjectionEventItem(title=rule.title, rule_type="income", amount=adj_amt)
+                            ProjectionEventItem(title=rule.title, rule_type="income", amount=adj_amt, rule_id=rule.id)
                         )
                     else:
                         day_outflow += rule.amount
                         events.append(
-                            ProjectionEventItem(title=rule.title, rule_type="expense", amount=rule.amount)
+                            ProjectionEventItem(title=rule.title, rule_type="expense", amount=rule.amount, rule_id=rule.id)
                         )
 
             # Stress-test new EMI hits on day 5 and every 30 days thereafter

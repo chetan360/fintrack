@@ -57,7 +57,7 @@ export const BottomNav = () => {
           <button
             onClick={openGlobalAddExpense}
             aria-label="Quick Add Expense"
-            className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/35 border-2 border-white dark:border-slate-900 active:scale-95 transition-transform focus:outline-none"
+            className="w-12 h-12 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-sm border-2 border-white dark:border-slate-900 active:scale-95 transition-transform focus:outline-none"
           >
             <Plus className="w-6 h-6 stroke-[2.5]" />
           </button>

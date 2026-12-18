@@ -116,7 +116,7 @@ export const CommandPalette = () => {
           title: 'Ask FinTrack AI Advisor',
           subtitle: 'Interactive personalized financial intelligence copilot',
           icon: Sparkles,
-          iconBg: 'bg-indigo-500/10 text-indigo-500 dark:bg-indigo-500/20 dark:text-indigo-400',
+          iconBg: 'bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20 dark:text-emerald-400',
           action: () => {
             closeCommandPalette();
             openGlobalAIChat();
@@ -140,7 +140,7 @@ export const CommandPalette = () => {
           title: 'Can I Afford This? Simulator',
           subtitle: 'Simulate the financial impact of a new purchase',
           icon: Target,
-          iconBg: 'bg-cyan-500/10 text-cyan-500 dark:bg-cyan-500/20 dark:text-cyan-400',
+          iconBg: 'bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20 dark:text-emerald-400',
           action: () => {
             closeCommandPalette();
             openGlobalAffordability();
@@ -152,7 +152,7 @@ export const CommandPalette = () => {
           title: 'Smart 50/30/20 Auto-Budget',
           subtitle: 'Generate proportional category envelopes based on your income',
           icon: PieChart,
-          iconBg: 'bg-purple-500/10 text-purple-500 dark:bg-purple-500/20 dark:text-purple-400',
+          iconBg: 'bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20 dark:text-emerald-400',
           action: () => {
             closeCommandPalette();
             openGlobalAutoBudget();
@@ -182,7 +182,7 @@ export const CommandPalette = () => {
           title: 'Subscriptions & Recurring Bills Radar',
           subtitle: 'Track Netflix, rent, SIP, gym & 1-click log recurring costs',
           icon: Calendar,
-          iconBg: 'bg-blue-500/10 text-blue-500 dark:bg-blue-500/20 dark:text-blue-400',
+          iconBg: 'bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20 dark:text-emerald-400',
           badge: 'Radar',
           action: () => {
             closeCommandPalette();
@@ -195,7 +195,7 @@ export const CommandPalette = () => {
           title: '"What-If" Financial Time Machine',
           subtitle: 'Simulate compound wealth growth by cutting small daily expenses',
           icon: Hourglass,
-          iconBg: 'bg-violet-500/10 text-violet-500 dark:bg-violet-500/20 dark:text-violet-400',
+          iconBg: 'bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20 dark:text-emerald-400',
           badge: 'Wealth Simulator',
           action: () => {
             closeCommandPalette();

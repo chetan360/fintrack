@@ -1,6 +1,6 @@
-# FinTrack — Personal Expense Tracker
+# FinTrack — AI Financial Health & Cash-Flow Copilot
 
-FinTrack is a personal finance web application that lets a user log daily expenses, organize them into self-created categories, and instantly see the impact on totals, charts, and a live budget goal.
+FinTrack helps users understand their financial health, anticipate cash-flow risks, simulate hypothetical decisions, and explore personalized recovery plans. It also supports expense logging, budgeting, income tracking, and recurring obligations.
 
 ## Tech Stack
 

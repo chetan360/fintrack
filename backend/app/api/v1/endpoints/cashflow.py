@@ -13,6 +13,13 @@ from app.schemas.cashflow import (
     CashflowProfileUpdate,
     CashflowProjectionResponse,
     CashflowSummary,
+    DecisionSimulationRequest,
+    DecisionSimulationResponse,
+    RecoveryPlanRequest,
+    RecoveryPlanResponse,
+    IncomeResilienceRequest,
+    IncomeResilienceResponse,
+    FinancialHealthResponse,
     IncomeCreate,
     IncomeRead,
     IncomeUpdate,
@@ -23,8 +30,45 @@ from app.schemas.cashflow import (
 )
 from app.schemas.common import ResponseEnvelope
 from app.services.cashflow_service import CashflowService
+from app.services.decision_service import simulate_decision
+from app.services.recovery_service import get_recovery_plan
+from app.services.resilience_service import get_income_resilience
+from app.services.financial_health_service import get_financial_health
 
 router = APIRouter()
+
+
+@router.get("/financial-health", response_model=ResponseEnvelope[FinancialHealthResponse])
+async def financial_health(current_user: User = Depends(get_current_active_user), session: AsyncSession = Depends(get_db)):
+    return ResponseEnvelope(data=await get_financial_health(session, current_user.id))
+
+
+@router.post("/income-resilience", response_model=ResponseEnvelope[IncomeResilienceResponse])
+async def preview_income_resilience(
+    payload: IncomeResilienceRequest,
+    current_user: User = Depends(get_current_active_user),
+    session: AsyncSession = Depends(get_db),
+):
+    return ResponseEnvelope(data=await get_income_resilience(session, current_user.id, payload))
+
+
+@router.post("/recovery-plan", response_model=ResponseEnvelope[RecoveryPlanResponse])
+async def preview_recovery_plan(
+    payload: RecoveryPlanRequest,
+    current_user: User = Depends(get_current_active_user),
+    session: AsyncSession = Depends(get_db),
+):
+    return ResponseEnvelope(data=await get_recovery_plan(session, current_user.id, payload))
+
+
+@router.post("/simulate-decision", response_model=ResponseEnvelope[DecisionSimulationResponse])
+async def simulate_cashflow_decision(
+    payload: DecisionSimulationRequest,
+    current_user: User = Depends(get_current_active_user),
+    session: AsyncSession = Depends(get_db),
+):
+    projection = await CashflowService.get_projection(session, current_user.id, days=30)
+    return ResponseEnvelope(data=simulate_decision(projection, payload))
 
 
 @router.get(

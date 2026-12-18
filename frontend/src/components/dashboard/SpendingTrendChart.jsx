@@ -135,7 +135,7 @@ export const SpendingTrendChart = ({
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                 <XAxis
                   dataKey="label"
-                  stroke="#94a3b8"
+                  stroke="#8095ad"
                   fontSize={10}
                   tickLine={false}
                   axisLine={{ stroke: '#e2e8f0' }}
@@ -143,7 +143,7 @@ export const SpendingTrendChart = ({
                   minTickGap={10}
                 />
                 <YAxis
-                  stroke="#94a3b8"
+                  stroke="#8095ad"
                   fontSize={10}
                   tickLine={false}
                   axisLine={false}
@@ -152,7 +152,7 @@ export const SpendingTrendChart = ({
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f8fafc' }} />
                 <Bar
                   dataKey="amount"
-                  fill="#10b981"
+                  fill="#4689c4"
                   radius={[6, 6, 0, 0]}
                   maxBarSize={36}
                 />
@@ -161,14 +161,14 @@ export const SpendingTrendChart = ({
               <AreaChart data={chartData} margin={{ top: 10, right: 8, left: -15, bottom: 0 }}>
                 <defs>
                   <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#4689c4" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#4689c4" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                 <XAxis
                   dataKey="label"
-                  stroke="#94a3b8"
+                  stroke="#8095ad"
                   fontSize={10}
                   tickLine={false}
                   axisLine={{ stroke: '#e2e8f0' }}
@@ -176,7 +176,7 @@ export const SpendingTrendChart = ({
                   minTickGap={10}
                 />
                 <YAxis
-                  stroke="#94a3b8"
+                  stroke="#8095ad"
                   fontSize={10}
                   tickLine={false}
                   axisLine={false}
@@ -186,7 +186,7 @@ export const SpendingTrendChart = ({
                 <Area
                   type="monotone"
                   dataKey="amount"
-                  stroke="#059669"
+                  stroke="#286ba7"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#trendGradient)"

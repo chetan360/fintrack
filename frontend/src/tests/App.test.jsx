@@ -28,6 +28,7 @@ describe('App Component', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Welcome back to FinTrack/i })).toBeInTheDocument();
       expect(screen.getByPlaceholderText(/name@example.com/i)).toBeInTheDocument();
+      expect(screen.getByText('Illustrative data')).toBeInTheDocument();
     });
   });
 
@@ -43,6 +44,9 @@ describe('App Component', () => {
       expect(screen.getAllByText(/FinTrack/i)[0]).toBeInTheDocument();
       expect(screen.getAllByText(/Dashboard/i)[0]).toBeInTheDocument();
       expect(screen.getAllByText(/Expenses/i)[0]).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Plan ahead' })).toHaveAttribute('href', '#plan-ahead');
+      expect(document.getElementById('plan-ahead')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Spending & budgets' })).toHaveAttribute('href', '#spending');
     });
   });
 });

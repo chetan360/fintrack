@@ -143,9 +143,9 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
 
       <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col my-auto z-10 animate-scale-up">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
@@ -295,7 +295,7 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
                         ? 'e.g., Monthly Salary, Retainer...'
                         : 'e.g., Rent, Netflix, JioFiber...'
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -306,7 +306,7 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
                     value={newRule.amount}
                     onChange={(e) => setNewRule({ ...newRule, amount: e.target.value })}
                     placeholder="Amount (₹)"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none font-['Outfit']"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-['Outfit']"
                   />
                 </div>
               </div>
@@ -322,7 +322,7 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
                     max="31"
                     value={newRule.due_day}
                     onChange={(e) => setNewRule({ ...newRule, due_day: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -332,7 +332,7 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
                   <select
                     value={newRule.frequency}
                     onChange={(e) => setNewRule({ ...newRule, frequency: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                   >
                     <option value="monthly">Monthly</option>
                     <option value="weekly">Weekly</option>
@@ -347,7 +347,7 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
                     value={newRule.category_name}
                     onChange={(e) => setNewRule({ ...newRule, category_name: e.target.value })}
                     disabled={newRule.rule_type === 'income'}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:opacity-60"
                   >
                     <option value="Entertainment">Entertainment</option>
                     <option value="Utilities">Utilities</option>
@@ -397,7 +397,7 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                           isIncome
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                            : 'bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400'
+                            : 'bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                         }`}
                       >
                         {isIncome ? <ArrowDownLeft className="w-5 h-5" /> : <Calendar className="w-5 h-5" />}

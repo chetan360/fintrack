@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { 
   TrendingUp, 
@@ -33,12 +33,15 @@ import SpendingTrendChart from '../components/dashboard/SpendingTrendChart';
 import MonthCompareWidget from '../components/dashboard/MonthCompareWidget';
 import TopCategoriesList from '../components/dashboard/TopCategoriesList';
 import AnimatedCounter from '../components/common/AnimatedCounter';
-import Sparkline from '../components/dashboard/Sparkline';
+
 import SpotlightCard from '../components/common/SpotlightCard';
 import FinTrackCard3D from '../components/dashboard/FinTrackCard3D';
-import Coin3D from '../components/common/Coin3D';
+
 import CashflowPulseCard from '../components/cashflow/CashflowPulseCard';
 import CashflowProjectionChart from '../components/cashflow/CashflowProjectionChart';
+import DecisionSimulator from '../components/cashflow/DecisionSimulator';
+import IncomeResilience from '../components/cashflow/IncomeResilience';
+import FinancialHealthCard from '../components/cashflow/FinancialHealthCard';
 import { useBudgetStore } from '../store/useBudgetStore';
 import { useUIStore } from '../store/useUIStore';
 import { useCashflowStore } from '../store/useCashflowStore';
@@ -74,6 +77,7 @@ export const DashboardPage = () => {
     openTimeMachine, 
     openCommandPalette,
     openGlobalIncome,
+    openGlobalAIChat,
     triggerConfetti,
   } = useUIStore();
 
@@ -132,15 +136,6 @@ export const DashboardPage = () => {
     return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
 
-  // 7-day sparkline points derived from trend data
-  const sparklinePoints = useMemo(() => {
-    if (trendData && trendData.length > 0) {
-      const pts = trendData.slice(-7).map((d) => Number(d.amount) || 0);
-      return pts.length >= 2 ? pts : [10, 25, 18, 40, 28, 55, 42];
-    }
-    return [15, 30, 22, 45, 35, 60, 48];
-  }, [trendData]);
-
   // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -162,15 +157,15 @@ export const DashboardPage = () => {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="space-y-6 sm:space-y-8"
+      className="space-y-5 sm:space-y-6"
     >
       {/* Top Header */}
-      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+      <motion.div variants={itemVariants} className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <Coin3D size="sm" variant="gold" />
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-['Outfit']">
-              Financial Dashboard
+
+            <h1 className="text-2xl sm:text-[32px] font-semibold tracking-tight text-slate-900 dark:text-white font-['Outfit']">
+              Financial Command Center
             </h1>
             <button
               type="button"
@@ -182,27 +177,10 @@ export const DashboardPage = () => {
             </button>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1">
-            Real-time spending overview, interactive charts & budget goal tracking.
+            Your balance, upcoming bills and financial outlook at a glance.
           </p>
         </div>
         <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
-          <Button onClick={() => setIsBudgetModalOpen(true)} icon={Target} variant="secondary" size="md" className="flex-1 sm:flex-none">
-            Set Budget
-          </Button>
-          <button
-            type="button"
-            onClick={() => {
-              const el = document.getElementById('ai-forecast');
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-xs hover:shadow transition-all duration-150 flex-1 sm:flex-none cursor-pointer shimmer-container"
-          >
-            <TrendingUp className="w-4 h-4" />
-            <span>AI Forecast</span>
-            <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] uppercase font-bold bg-indigo-400/30 text-indigo-100 border border-indigo-300/40">
-              Insights
-            </span>
-          </button>
           <Button
             onClick={() => openGlobalIncome('income')}
             icon={Plus}
@@ -219,74 +197,21 @@ export const DashboardPage = () => {
             }}
             icon={Plus}
             size="md"
-            className="flex-1 sm:flex-none shimmer-container"
+            className="flex-1 sm:flex-none"
           >
             Add Expense
           </Button>
         </div>
       </motion.div>
 
-      {/* AI Quick Input Bar */}
-      <motion.div variants={itemVariants}>
-        <AIQuickInput
-          onExpenseCreated={fetchOverview}
-          onOpenEditModal={(prefill) => {
-            setPrefillExpense(prefill);
-            setIsExpenseModalOpen(true);
-          }}
-        />
-      </motion.div>
+      <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+        {[['overview', 'Overview'], ['plan-ahead', 'Plan ahead'], ['spending', 'Spending & budgets'], ['ai-forecast', 'AI forecast']].map(([id, label]) => (
+          <a key={id} href={'#' + id} className="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 transition-colors">{label}</a>
+        ))}
+      </nav>
 
-      {/* Smart Financial Tools Quick Ribbon ("Hatke" Suite) */}
-      <motion.div variants={itemVariants} className="flex items-center gap-2.5 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 hidden md:inline">
-          Smart Tools:
-        </span>
-
-        <button
-          type="button"
-          onClick={openBillSplitter}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs group active:scale-95"
-        >
-          <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform" />
-          <span>Bill & Group Splitter</span>
-          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200">
-            WhatsApp
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={openSubscriptions}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-500/10 hover:bg-blue-500/20 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs group active:scale-95"
-        >
-          <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform" />
-          <span>Subscriptions Radar</span>
-          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-blue-500/20 text-blue-800 dark:text-blue-200">
-            Auto-Bills
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={openTimeMachine}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-violet-500/10 hover:bg-violet-500/20 dark:bg-violet-500/15 dark:hover:bg-violet-500/25 border border-violet-500/30 text-violet-700 dark:text-violet-300 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs group active:scale-95"
-        >
-          <Hourglass className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400 group-hover:scale-110 transition-transform" />
-          <span>Wealth Time Machine</span>
-          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-violet-500/20 text-violet-800 dark:text-violet-200">
-            SIP
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={openCommandPalette}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs active:scale-95"
-        >
-          <Command className="w-3.5 h-3.5 text-slate-500" />
-          <span>Spotlight (Ctrl+K)</span>
-        </button>
+      <motion.div id="overview" className="scroll-mt-24" variants={itemVariants}>
+        <FinancialHealthCard refreshKey={cashflowSummary} onOpenFinny={openGlobalAIChat} onOpenBalance={() => openGlobalIncome('balance')} onOpenRecurring={openSubscriptions} />
       </motion.div>
 
       {/* Live Cash-Flow Pulse (Inflows, Net Cash Flow, Runway, Upcoming Obligations) */}
@@ -300,10 +225,79 @@ export const DashboardPage = () => {
         />
       </motion.div>
 
+      {/* AI Quick Input Bar */}
+      <motion.div variants={itemVariants}>
+        <AIQuickInput
+          onExpenseCreated={fetchOverview}
+          onOpenEditModal={(prefill) => {
+            setPrefillExpense(prefill);
+            setIsExpenseModalOpen(true);
+          }}
+        />
+      </motion.div>
+
       {/* 30-Day Cash-Flow Projection & Cash-Crunch Radar */}
       <motion.div variants={itemVariants}>
         <CashflowProjectionChart onOpenRecurring={openSubscriptions} />
       </motion.div>
+
+      <div id="plan-ahead" className="scroll-mt-24 pt-3"><h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Plan ahead</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Explore changes to your spending and income before making a decision.</p></div>
+
+      <motion.div id="decision-simulator" className="scroll-mt-24" variants={itemVariants}>
+        <DecisionSimulator />
+      </motion.div>
+
+      <motion.div id="income-resilience" className="scroll-mt-24" variants={itemVariants}>
+        <IncomeResilience onOpenRecurring={openSubscriptions} />
+      </motion.div>
+
+      {/* Smart Financial Tools Quick Ribbon ("Hatke" Suite) */}
+      <motion.div variants={itemVariants} className="flex items-center gap-2.5 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 hidden md:inline">
+          Smart Tools:
+        </span>
+
+        <button
+          type="button"
+          onClick={openBillSplitter}
+          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs group active:scale-95"
+        >
+          <Users className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <span>Bill & Group Splitter</span>
+
+        </button>
+
+        <button
+          type="button"
+          onClick={openSubscriptions}
+          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs group active:scale-95"
+        >
+          <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <span>Subscriptions Radar</span>
+
+        </button>
+
+        <button
+          type="button"
+          onClick={openTimeMachine}
+          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs group active:scale-95"
+        >
+          <Hourglass className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <span>Wealth Time Machine</span>
+
+        </button>
+
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs active:scale-95"
+        >
+          <Command className="w-3.5 h-3.5 text-slate-500" />
+          <span>Spotlight (Ctrl+K)</span>
+        </button>
+      </motion.div>
+
+      <div id="spending" className="scroll-mt-24 pt-3 flex items-start justify-between gap-3 flex-wrap"><div><h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Spending &amp; budgets</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Review spending, budget goals and recent activity.</p></div><Button onClick={() => setIsBudgetModalOpen(true)} icon={Target} variant="secondary" size="md">Set Budget</Button></div>
 
       {/* Overspending Alert Banner */}
       <motion.div variants={itemVariants}>
@@ -348,9 +342,9 @@ export const DashboardPage = () => {
           {/* 2x2 Bento Metric Cards (lg:col-span-7 xl:col-span-8) */}
           <div className="lg:col-span-7 xl:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             {/* Card 1: Total Spend Current Month */}
-            <SpotlightCard
-              spotlightColor="rgba(16, 185, 129, 0.16)"
-              darkSpotlightColor="rgba(16, 185, 129, 0.25)"
+            <SpotlightCard enableTilt={false}
+              spotlightColor="rgba(55, 124, 184, 0.16)"
+              darkSpotlightColor="rgba(55, 124, 184, 0.25)"
               className="p-4 sm:p-5 flex flex-col justify-between"
             >
               <div>
@@ -358,7 +352,7 @@ export const DashboardPage = () => {
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     This Month
                   </span>
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center translate-z-40 shadow-xs">
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center translate-z-40 shadow-xs">
                     <Wallet className="w-4 h-4" />
                   </div>
                 </div>
@@ -373,20 +367,13 @@ export const DashboardPage = () => {
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Avg {formatCurrency(summary?.average_daily_spend)}/day
                 </p>
-                <Sparkline
-                  data={sparklinePoints}
-                  color="#10b981"
-                  gradientId="sparkline-month"
-                  width={70}
-                  height={24}
-                />
               </div>
             </SpotlightCard>
 
             {/* Card 2: Overall Lifetime Spend */}
-            <SpotlightCard
-              spotlightColor="rgba(59, 130, 246, 0.16)"
-              darkSpotlightColor="rgba(59, 130, 246, 0.25)"
+            <SpotlightCard enableTilt={false}
+              spotlightColor="rgba(128, 149, 173, 0.06)"
+              darkSpotlightColor="rgba(128, 149, 173, 0.08)"
               className="p-4 sm:p-5 flex flex-col justify-between"
             >
               <div>
@@ -394,7 +381,7 @@ export const DashboardPage = () => {
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Total Lifetime
                   </span>
-                  <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center translate-z-40 shadow-xs">
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center translate-z-40 shadow-xs">
                     <TrendingUp className="w-4 h-4" />
                   </div>
                 </div>
@@ -407,13 +394,6 @@ export const DashboardPage = () => {
               </div>
               <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between translate-z-20">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">All transactions</p>
-                <Sparkline
-                  data={sparklinePoints.map((x) => x * 1.5)}
-                  color="#3b82f6"
-                  gradientId="sparkline-life"
-                  width={70}
-                  height={24}
-                />
               </div>
             </SpotlightCard>
 
@@ -424,9 +404,9 @@ export const DashboardPage = () => {
               const isNear = liveOverall && liveOverall.status === 'near_limit';
 
               return (
-                <SpotlightCard
-                  spotlightColor={isOver ? 'rgba(244, 63, 94, 0.18)' : 'rgba(16, 185, 129, 0.18)'}
-                  darkSpotlightColor={isOver ? 'rgba(244, 63, 94, 0.25)' : 'rgba(16, 185, 129, 0.25)'}
+                <SpotlightCard enableTilt={false}
+                  spotlightColor={isOver ? 'rgba(244, 63, 94, 0.18)' : 'rgba(55, 124, 184, 0.18)'}
+                  darkSpotlightColor={isOver ? 'rgba(244, 63, 94, 0.25)' : 'rgba(55, 124, 184, 0.25)'}
                   onClick={() => setIsBudgetModalOpen(true)}
                   className="p-4 sm:p-5 flex flex-col justify-between cursor-pointer group"
                   title="Click to manage budget goals"
@@ -442,7 +422,7 @@ export const DashboardPage = () => {
                             ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'
                             : isNear
                             ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
-                            : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         <Target className="w-4 h-4" />
@@ -469,22 +449,15 @@ export const DashboardPage = () => {
                         ? `${liveOverall.percentage_used}% used`
                         : 'Click to set goal →'}
                     </p>
-                    <Sparkline
-                      data={isOver ? [50, 40, 30, 20, 10, 5, 0] : [10, 20, 35, 45, 60, 75, 90]}
-                      color={isOver ? '#f43f5e' : '#10b981'}
-                      gradientId="sparkline-budget"
-                      width={70}
-                      height={24}
-                    />
                   </div>
                 </SpotlightCard>
               );
             })()}
 
             {/* Card 4: Weekly Pace */}
-            <SpotlightCard
-              spotlightColor="rgba(168, 85, 247, 0.16)"
-              darkSpotlightColor="rgba(168, 85, 247, 0.25)"
+            <SpotlightCard enableTilt={false}
+              spotlightColor="rgba(128, 149, 173, 0.06)"
+              darkSpotlightColor="rgba(128, 149, 173, 0.08)"
               className="p-4 sm:p-5 flex flex-col justify-between"
             >
               <div>
@@ -492,7 +465,7 @@ export const DashboardPage = () => {
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Weekly Pace
                   </span>
-                  <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center translate-z-40 shadow-xs">
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center translate-z-40 shadow-xs">
                     <CreditCard className="w-4 h-4" />
                   </div>
                 </div>
@@ -505,13 +478,6 @@ export const DashboardPage = () => {
               </div>
               <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between translate-z-20">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">7-day run rate</p>
-                <Sparkline
-                  data={sparklinePoints.map((x, i) => x * (1 + i * 0.1))}
-                  color="#a855f7"
-                  gradientId="sparkline-weekly"
-                  width={70}
-                  height={24}
-                />
               </div>
             </SpotlightCard>
           </div>

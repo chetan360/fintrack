@@ -20,7 +20,7 @@ import BillSplitterModal from '../tools/BillSplitterModal';
 import SubscriptionsModal from '../tools/SubscriptionsModal';
 import TimeMachineModal from '../tools/TimeMachineModal';
 import IncomeModal from '../cashflow/IncomeModal';
-import AmbientAurora from '../common/AmbientAurora';
+
 import Confetti from '../common/Confetti';
 import { useUIStore } from '../../store/useUIStore';
 import { useExpenseStore } from '../../store/useExpenseStore';
@@ -80,8 +80,8 @@ export const Layout = ({ children }) => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col overflow-x-hidden transition-colors duration-250 relative">
-      {/* Dynamic Ambient Aurora Background Mesh */}
-      <AmbientAurora />
+
+
 
       {/* Global Financial Milestone Confetti */}
       <Confetti />

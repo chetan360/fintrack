@@ -18,13 +18,44 @@ import {
 } from 'lucide-react';
 import { aiApi } from '../../api/endpoints/ai';
 import { useUIStore } from '../../store/useUIStore';
+import RecoveryPlanner from '../cashflow/RecoveryPlanner';
+import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 const INITIAL_SUGGESTIONS = [
+  'What is my financial health score?',
+  'What if no income arrives in the next 30 days?',
+  'Can I buy a \u20B912,000 phone today?',
+  'What if my salary is delayed by 10 days?',
+  'What if I have an unexpected \u20B95,000 expense today?',
   '📊 How much did I spend this month vs last month?',
   '🎯 Am I on track with my monthly budget?',
   '💡 Give me 3 tips to save ₹3,000 on my top category.',
   '🍕 What were my highest 3 expenses recently?',
 ];
+
+const formatMoney = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(value));
+
+function DecisionChatChart({ simulation }) {
+  const timeline = simulation.timeline.map(point => ({ ...point, baseline: Number(point.baseline), simulated: Number(point.simulated), recovery: Number(point.recovery) }));
+  return <div className="mt-3 space-y-2 border-t border-slate-200 dark:border-slate-700 pt-3">
+    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">30-day cash-flow comparison</p>
+    <div className="h-48 w-full min-w-0">
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={timeline} margin={{right: 8, top: 6, bottom: 0, left: 0}}>
+          <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.2} />
+          <XAxis dataKey="label" minTickGap={25} tick={{fontSize: 10}} />
+          <YAxis tickFormatter={v => `${v / 1000}k`} width={35} tick={{fontSize: 10}} />
+          <Tooltip formatter={formatMoney} />
+          <Legend />
+          <ReferenceLine y={Number(simulation.buffer)} stroke="#f59e0b" strokeDasharray="4 4" />
+          <Line name="Original" dataKey="baseline" stroke="#596e85" dot={false} strokeWidth={2} />
+          <Line name="Scenario" dataKey="simulated" stroke="#f43f5e" dot={false} strokeWidth={2} />
+          {Number(simulation.applied_daily_saving) > 0 && <Line name="With spending cut" dataKey="recovery" stroke="#4689c4" dot={false} strokeWidth={2} />}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  </div>;
+}
 
 export const AIChatAdvisorModal = () => {
   const { isGlobalAIChatOpen, closeGlobalAIChat } = useUIStore();
@@ -127,6 +158,7 @@ export const AIChatAdvisorModal = () => {
             content: aiResponse.reply,
             suggested_actions: aiResponse.suggested_actions || [],
             metrics: aiResponse.referenced_metrics,
+            simulation: aiResponse.decision_simulation,
           },
         ]);
       } else {
@@ -231,7 +263,7 @@ export const AIChatAdvisorModal = () => {
         }`}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-4 py-3.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white shadow-md">
+        <div className="flex items-center justify-between px-4 py-3.5 bg-emerald-700 text-white shadow-md">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-inner">
               <Sparkles className="w-5 h-5 text-emerald-100 animate-pulse" />
@@ -306,7 +338,7 @@ export const AIChatAdvisorModal = () => {
 
                   {/* Message Bubble */}
                   <div
-                    className={`px-3.5 py-2.5 rounded-2xl shadow-sm ${
+                  className={`px-3.5 py-2.5 rounded-2xl shadow-sm ${msg.simulation ? 'w-full min-w-0' : ''} ${
                       isUser
                         ? 'bg-emerald-600 text-white rounded-tr-none'
                         : msg.isError
@@ -317,7 +349,7 @@ export const AIChatAdvisorModal = () => {
                     {isUser ? (
                       <p className="text-xs sm:text-sm whitespace-pre-wrap">{msg.content}</p>
                     ) : (
-                      renderFormattedContent(msg.content)
+                      <>{renderFormattedContent(msg.content)}{msg.simulation && <DecisionChatChart simulation={msg.simulation} />}{msg.simulation?.decision_request && Number(msg.simulation.buffer_gap) > 0 && <RecoveryPlanner decision={msg.simulation.decision_request} />}</>
                     )}
                   </div>
                 </div>
@@ -396,7 +428,7 @@ export const AIChatAdvisorModal = () => {
             <button
               type="submit"
               disabled={!input.trim() || loading}
-              className="p-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-sm hover:shadow transition-all shrink-0 flex items-center justify-center"
+              className="p-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-sm hover:shadow transition-all shrink-0 flex items-center justify-center"
             >
               <Send className="w-4 h-4" />
             </button>

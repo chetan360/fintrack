@@ -68,14 +68,14 @@ export const FinancialMoodAvatar = ({ summary, onOpenBudgetModal, onOpenAIAdviso
         emoji: '🤔',
         secondaryEmoji: '🧐',
         theme: {
-          border: 'border-purple-200 dark:border-purple-800/50',
-          bg: 'from-purple-500/10 via-indigo-500/5 to-pink-500/10',
-          badgeBg: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-          meterBg: 'bg-purple-500',
-          glow: 'hover:shadow-purple-500/10',
-          avatarBg: 'bg-gradient-to-tr from-purple-600 to-indigo-500 shadow-purple-500/25',
-          speechBorder: 'border-purple-200/80 dark:border-purple-800/60',
-          speechBg: 'bg-purple-50/80 dark:bg-purple-950/30 text-purple-950 dark:text-purple-100',
+          border: 'border-slate-200 dark:border-slate-800/50',
+          bg: 'from-slate-50 to-white dark:from-slate-900 dark:to-slate-900',
+          badgeBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-slate-200 dark:border-slate-800',
+          meterBg: 'bg-emerald-500',
+          glow: 'hover:shadow-emerald-500/10',
+          avatarBg: 'bg-slate-600 shadow-emerald-500/25',
+          speechBorder: 'border-slate-200/80 dark:border-slate-800/60',
+          speechBg: 'bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-950 dark:text-emerald-100',
         },
         dialoguesEn: [
           "I need a target to track! Click 'Set Budget' above so I can monitor our financial mood.",
@@ -107,7 +107,7 @@ export const FinancialMoodAvatar = ({ summary, onOpenBudgetModal, onOpenAIAdviso
           badgeBg: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 border-rose-300 dark:border-rose-800',
           meterBg: 'bg-rose-500',
           glow: 'hover:shadow-rose-500/20 ring-1 ring-rose-500/20',
-          avatarBg: 'bg-gradient-to-tr from-rose-600 to-red-500 shadow-rose-500/30 animate-pulse',
+          avatarBg: 'bg-rose-600 shadow-rose-500/30 animate-pulse',
           speechBorder: 'border-rose-200/90 dark:border-rose-800/70',
           speechBg: 'bg-rose-50/90 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100',
         },
@@ -140,7 +140,7 @@ export const FinancialMoodAvatar = ({ summary, onOpenBudgetModal, onOpenAIAdviso
           badgeBg: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-300 dark:border-amber-800',
           meterBg: 'bg-amber-500',
           glow: 'hover:shadow-amber-500/15',
-          avatarBg: 'bg-gradient-to-tr from-amber-500 to-orange-500 shadow-amber-500/30',
+          avatarBg: 'bg-amber-600 shadow-amber-500/30',
           speechBorder: 'border-amber-200/90 dark:border-amber-800/60',
           speechBg: 'bg-amber-50/90 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100',
         },
@@ -168,14 +168,14 @@ export const FinancialMoodAvatar = ({ summary, onOpenBudgetModal, onOpenAIAdviso
         emoji: '😌',
         secondaryEmoji: '😎',
         theme: {
-          border: 'border-sky-200 dark:border-sky-800/50',
-          bg: 'from-sky-500/10 via-blue-500/5 to-cyan-500/10',
-          badgeBg: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800',
-          meterBg: 'bg-sky-500',
-          glow: 'hover:shadow-sky-500/15',
-          avatarBg: 'bg-gradient-to-tr from-sky-500 to-blue-600 shadow-sky-500/25',
-          speechBorder: 'border-sky-200/80 dark:border-sky-800/60',
-          speechBg: 'bg-sky-50/80 dark:bg-sky-950/30 text-sky-950 dark:text-sky-100',
+          border: 'border-slate-200 dark:border-slate-800/50',
+          bg: 'from-slate-50 to-white dark:from-slate-900 dark:to-slate-900',
+          badgeBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-slate-200 dark:border-slate-800',
+          meterBg: 'bg-emerald-500',
+          glow: 'hover:shadow-emerald-500/15',
+          avatarBg: 'bg-emerald-700 shadow-emerald-500/25',
+          speechBorder: 'border-slate-200/80 dark:border-slate-800/60',
+          speechBg: 'bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-950 dark:text-emerald-100',
         },
         dialoguesEn: [
           `Smooth sailing! Daily spending rate is well-disciplined. You have ₹${remaining.toLocaleString('en-IN', { maximumFractionDigits: 0 })} safe runway for ${daysRemaining} days.`,
@@ -202,11 +202,11 @@ export const FinancialMoodAvatar = ({ summary, onOpenBudgetModal, onOpenAIAdviso
       secondaryEmoji: '🤑',
       theme: {
         border: 'border-emerald-300 dark:border-emerald-800/60',
-        bg: 'from-emerald-500/15 via-teal-500/5 to-green-500/10',
+        bg: 'from-emerald-500/15 via-teal-500/5 to-emerald-100/20',
         badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
         meterBg: 'bg-emerald-500',
         glow: 'hover:shadow-emerald-500/20',
-        avatarBg: 'bg-gradient-to-tr from-emerald-500 to-teal-600 shadow-emerald-500/30',
+        avatarBg: 'bg-emerald-600 shadow-emerald-500/30',
         speechBorder: 'border-emerald-200/90 dark:border-emerald-800/70',
         speechBg: 'bg-emerald-50/90 dark:bg-emerald-950/30 text-emerald-950 dark:text-emerald-100',
       },
@@ -252,11 +252,11 @@ export const FinancialMoodAvatar = ({ summary, onOpenBudgetModal, onOpenAIAdviso
 
   return (
     <div 
-      className={`relative overflow-hidden rounded-2xl border p-4 sm:p-5 bg-gradient-to-br ${mood.theme.bg} ${mood.theme.border} shadow-sm ${mood.theme.glow} transition-all duration-300`}
+      className={`relative overflow-hidden rounded-2xl border p-4 sm:p-5 bg-white dark:bg-slate-900 ${mood.theme.border} shadow-sm ${mood.theme.glow} transition-all duration-300`}
     >
       {/* Background ambient decorative shapes */}
       <div className="absolute top-0 right-0 -mt-8 -mr-8 w-36 h-36 rounded-full bg-white/40 dark:bg-white/5 blur-2xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 -mb-8 w-32 h-32 rounded-full bg-purple-500/5 blur-xl pointer-events-none" />
+      <div className="absolute bottom-0 left-1/3 -mb-8 w-32 h-32 rounded-full bg-transparent pointer-events-none" />
 
       <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         
@@ -337,7 +337,7 @@ export const FinancialMoodAvatar = ({ summary, onOpenBudgetModal, onOpenAIAdviso
             title="Toggle Marathi / English mascot responses"
             className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-1 cursor-pointer min-h-[34px]"
           >
-            <Volume2 className="w-3.5 h-3.5 text-purple-600" />
+            <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
             <span>{useMarathiFlair ? 'मराठी' : 'English'}</span>
           </button>
 

@@ -26,11 +26,11 @@ export const ThemeToggle = ({ variant = 'icon', className = '' }) => {
           onClick={() => setTheme('dark')}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
             isDark
-              ? 'bg-white dark:bg-slate-900 text-indigo-400 shadow-sm'
+              ? 'bg-white dark:bg-slate-900 text-emerald-400 shadow-sm'
               : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
-          <Moon className="w-4 h-4 text-indigo-400" />
+          <Moon className="w-4 h-4 text-emerald-400" />
           <span>Dark</span>
         </button>
       </div>

@@ -158,7 +158,7 @@ export const IncomeModal = ({ isOpen, onClose, onSuccess, initialTab = 'income' 
             onClick={() => setActiveTab('balance')}
             className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'balance'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
             }`}
           >
@@ -310,8 +310,8 @@ export const IncomeModal = ({ isOpen, onClose, onSuccess, initialTab = 'income' 
           </div>
         ) : (
           <form onSubmit={handleSaveProfile} className="space-y-4">
-            <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 Set your current liquid cash balance and safety guardrails so FinTrack can compute real cash runway and upcoming low-balance alerts.
               </p>
@@ -328,7 +328,7 @@ export const IncomeModal = ({ isOpen, onClose, onSuccess, initialTab = 'income' 
                   value={balanceInput}
                   onChange={(e) => setBalanceInput(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none font-['Outfit']"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-['Outfit']"
                 />
               </div>
               <div>
@@ -342,7 +342,7 @@ export const IncomeModal = ({ isOpen, onClose, onSuccess, initialTab = 'income' 
                   value={lowThresholdInput}
                   onChange={(e) => setLowThresholdInput(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none font-['Outfit']"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-['Outfit']"
                 />
               </div>
               <div>
@@ -356,7 +356,7 @@ export const IncomeModal = ({ isOpen, onClose, onSuccess, initialTab = 'income' 
                   value={incomeTargetInput}
                   onChange={(e) => setIncomeTargetInput(e.target.value)}
                   placeholder="Optional"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none font-['Outfit']"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-['Outfit']"
                 />
               </div>
               <div>
@@ -369,7 +369,7 @@ export const IncomeModal = ({ isOpen, onClose, onSuccess, initialTab = 'income' 
                   min="0"
                   value={emergencyTargetInput}
                   onChange={(e) => setEmergencyTargetInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none font-['Outfit']"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-['Outfit']"
                 />
               </div>
             </div>

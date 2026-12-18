@@ -158,7 +158,7 @@ export const ExpenseModal = ({ isOpen, onClose, expenseToEdit = null }) => {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* AI Scan Prompt Banner (when creating new expense) */}
           {!isEditing && (
-            <div className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 dark:from-emerald-950/40 dark:via-teal-950/40 dark:to-indigo-950/40 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs">
+            <div className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 dark:from-emerald-950/40 dark:via-teal-950/40 dark:to-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs">
               <div className="flex items-center gap-2.5">
                 <div className="p-1.5 rounded-xl bg-white dark:bg-slate-800 shadow-2xs text-emerald-600 dark:text-emerald-400">
                   <Sparkles className="w-4 h-4 animate-pulse" />

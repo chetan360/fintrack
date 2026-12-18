@@ -11,7 +11,7 @@ import React from 'react';
  */
 export const Sparkline = ({
   data = [12, 18, 15, 25, 20, 32, 28],
-  color = '#10b981',
+  color = '#4689c4',
   gradientId = 'sparkline-emerald',
   width = 120,
   height = 36,

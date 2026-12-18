@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, Field
+from app.schemas.cashflow import DecisionSimulationResponse
 
 
 class ScannedReceiptData(BaseModel):
@@ -135,6 +136,7 @@ class AIChatResponse(BaseModel):
         default=None,
         description="Key financial metrics cited during analysis (total spent, top category, etc.)",
     )
+    decision_simulation: Optional[DecisionSimulationResponse] = None
 
 
 class SpendingAnomalyItem(BaseModel):

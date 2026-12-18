@@ -54,7 +54,7 @@ describe('CashflowPulseCard Component', () => {
       />
     );
 
-    expect(screen.getByText(/Live Cash-Flow Pulse/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cash flow at a glance/i)).toBeInTheDocument();
     expect(screen.getByText(/65\.4%/i)).toBeInTheDocument();
     expect(screen.getByText(/56 days/i)).toBeInTheDocument();
     expect(screen.getByText(/House Rent/i)).toBeInTheDocument();

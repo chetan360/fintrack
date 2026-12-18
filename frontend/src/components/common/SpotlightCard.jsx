@@ -10,8 +10,8 @@ import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } fr
 export const SpotlightCard = ({
   children,
   className = '',
-  spotlightColor = 'rgba(16, 185, 129, 0.14)',
-  darkSpotlightColor = 'rgba(16, 185, 129, 0.22)',
+  spotlightColor = 'rgba(55, 124, 184, 0.14)',
+  darkSpotlightColor = 'rgba(55, 124, 184, 0.22)',
   enableTilt = true,
   onClick,
   ...props

@@ -5,24 +5,24 @@ import EmptyState from '../common/EmptyState';
 import { useNavigate } from 'react-router-dom';
 
 const PALETTE = [
-  '#10b981', // Emerald
-  '#3b82f6', // Blue
-  '#8b5cf6', // Purple
-  '#ec4899', // Pink
-  '#f59e0b', // Amber
-  '#06b6d4', // Cyan
-  '#f43f5e', // Rose
-  '#64748b', // Slate
+  '#377cb8', // Blue
+  '#83b7e5', // Blue
+  '#2b6099', // Deep blue
+  '#b9d9f5', // Powder blue
+  '#5c93c3', // Mid blue
+  '#9ac7e9', // Sky blue
+  '#426a8f', // Steel blue
+  '#596e85', // Slate
 ];
 
 const BG_CLASSES = [
   'bg-emerald-500',
-  'bg-blue-500',
-  'bg-purple-500',
-  'bg-pink-500',
-  'bg-amber-500',
-  'bg-cyan-500',
-  'bg-rose-500',
+  'bg-[#83b7e5]',
+  'bg-[#2b6099]',
+  'bg-[#b9d9f5]',
+  'bg-[#5c93c3]',
+  'bg-[#9ac7e9]',
+  'bg-[#426a8f]',
   'bg-slate-500',
 ];
 

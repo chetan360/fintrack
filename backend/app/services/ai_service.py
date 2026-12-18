@@ -37,6 +37,9 @@ from app.services.budget_service import BudgetService
 from app.services.cashflow_service import CashflowService
 from app.services.category_service import CategoryService
 from app.services.dashboard_service import DashboardService
+from app.services.decision_copilot import answer_decision, is_decision_question
+from app.services.resilience_service import answer_income_resilience, is_income_resilience_question
+from app.services.financial_health_service import answer_financial_health, is_financial_health_question
 
 logger = logging.getLogger(__name__)
 
@@ -1281,6 +1284,13 @@ Return a JSON object with:
         msg_clean = (message or "").strip()
         msg_lower = msg_clean.lower()
         today = date.today()
+
+        if is_financial_health_question(msg_clean):
+            return await answer_financial_health(session, user_id)
+        if is_income_resilience_question(msg_clean):
+            return await answer_income_resilience(session, user_id)
+        if is_decision_question(msg_clean):
+            return await answer_decision(session, user_id, msg_clean)
 
         # 1. Gather live financial numbers for user context
         summary = await DashboardService.get_summary(session, user_id)

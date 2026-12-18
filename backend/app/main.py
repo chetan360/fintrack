@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="FinTrack API",
-    description="Backend REST API for FinTrack Personal Expense Tracker",
+    description="Backend REST API for FinTrack AI Financial Health & Cash-Flow Copilot",
     version=settings.APP_VERSION,
     lifespan=lifespan,
 )

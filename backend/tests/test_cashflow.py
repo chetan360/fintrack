@@ -162,3 +162,109 @@ async def test_cashflow_30_day_projection_and_stress_test(auth_client):
     assert float(stress["lowest_balance"]) < float(proj["lowest_balance"])
     assert stress["first_negative_date"] is not None
 
+
+@pytest.mark.asyncio
+async def test_decision_simulation_uses_saved_cashflow_without_recording_expense(auth_client):
+    await auth_client.put("/api/v1/cashflow/profile", json={"current_balance": 20000, "low_balance_threshold": 2000})
+    before = await auth_client.get("/api/v1/cashflow/projection?days=30")
+    response = await auth_client.post("/api/v1/cashflow/simulate-decision", json={"scenario": "purchase", "amount": 12000})
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert len(data["timeline"]) == 30
+    assert float(data["timeline"][0]["baseline"]) == float(before.json()["data"]["timeline"][0]["projected_balance"])
+    assert float(data["timeline"][0]["baseline"]) - float(data["timeline"][0]["simulated"]) == 12000
+    profile = await auth_client.get("/api/v1/cashflow/profile")
+    assert float(profile.json()["data"]["current_balance"]) == 20000
+
+
+@pytest.mark.asyncio
+async def test_finny_chat_runs_actual_decision_projection(auth_client):
+    await auth_client.put("/api/v1/cashflow/profile", json={"current_balance": 20000, "low_balance_threshold": 2000})
+    response = await auth_client.post("/api/v1/ai/chat", json={"message": "Can I buy a ₹25,000 laptop today?"})
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert "Projected shortfall" in data["reply"]
+    simulation = data["decision_simulation"]
+    assert len(simulation["timeline"]) == 30
+    assert float(simulation["scenario_lowest"]) == -5000
+    profile = await auth_client.get("/api/v1/cashflow/profile")
+    assert float(profile.json()["data"]["current_balance"]) == 20000
+
+
+@pytest.mark.asyncio
+async def test_recovery_plan_uses_recent_user_expenses_and_excludes_fixed_bills(auth_client):
+    categories = {}
+    for name in ("Optional Shopping", "Rent", "Subscriptions"):
+        existing = await auth_client.get("/api/v1/categories")
+        category = next((c for c in existing.json()["data"] if c["name"] == name), None)
+        if not category:
+            res = await auth_client.post("/api/v1/categories", json={"name": name})
+            assert res.status_code == 201
+            category = res.json()["data"]
+        categories[name] = category["id"]
+        expense = await auth_client.post("/api/v1/expenses", json={"title": name, "category_id": category["id"], "amount": 3000, "expense_date": datetime.date.today().isoformat(), "payment_mode": "upi"})
+        assert expense.status_code == 201
+    rule = await auth_client.post("/api/v1/cashflow/recurring", json={"title": "Fixed Subscription", "rule_type": "expense", "amount": 100, "category_id": categories["Subscriptions"], "category_name": "Subscriptions", "due_day": 1})
+    assert rule.status_code == 201
+    await auth_client.put("/api/v1/cashflow/profile", json={"current_balance": 20000, "low_balance_threshold": 2000})
+    decision = {"scenario": "purchase", "amount": 17000}
+    response = await auth_client.post("/api/v1/cashflow/recovery-plan", json={"decision": decision})
+    assert response.status_code == 200
+    plan = response.json()["data"]
+    assert [option["category_id"] for option in plan["options"]] == [categories["Optional Shopping"]]
+    assert float(plan["selected_daily_saving"]) == 0
+    selected = await auth_client.post("/api/v1/cashflow/recovery-plan", json={"decision": decision, "selected_category_ids": [categories["Optional Shopping"]]})
+    assert selected.status_code == 200
+    assert float(selected.json()["data"]["projected_saving"]) > 0
+    rejected = await auth_client.post("/api/v1/cashflow/recovery-plan", json={"decision": decision, "selected_category_ids": [categories["Rent"]]})
+    assert rejected.status_code == 422
+    profile = await auth_client.get("/api/v1/cashflow/profile")
+    assert float(profile.json()["data"]["current_balance"]) == 20000
+
+
+@pytest.mark.asyncio
+async def test_income_resilience_uses_real_payday_and_does_not_record_expected_payment(auth_client):
+    await auth_client.put("/api/v1/cashflow/profile", json={"current_balance": 10000, "low_balance_threshold": 2000})
+    today = datetime.date.today()
+    rule = await auth_client.post("/api/v1/cashflow/recurring", json={"title": "Scheduled income", "rule_type": "income", "amount": 8000, "due_day": today.day})
+    assert rule.status_code == 201
+    rule_id = rule.json()["data"]["id"]
+    payment = {"title": "Freelance invoice", "amount": 5000, "day_offset": 4, "reliable": False}
+    response = await auth_client.post("/api/v1/cashflow/income-resilience", json={"reliable_income_rule_ids": [rule_id], "expected_payments": [payment]})
+    assert response.status_code == 200
+    result = response.json()["data"]
+    assert float(result["uncertain_income"]) == 5000
+    assert float(result["timeline"][4]["planned"]) - float(result["timeline"][4]["reliable"]) == 5000
+    assert float(result["timeline"][0]["reliable"]) - float(result["timeline"][0]["cash_only"]) == 8000
+    incomes = await auth_client.get("/api/v1/cashflow/incomes")
+    assert not any(item["title"] == payment["title"] for item in incomes.json()["data"])
+    chat = await auth_client.post("/api/v1/ai/chat", json={"message": "What if no income arrives in the next 30 days?"})
+    assert chat.status_code == 200
+    assert "cash-only stress test" in chat.json()["data"]["reply"]
+    profile = await auth_client.get("/api/v1/cashflow/profile")
+    assert float(profile.json()["data"]["current_balance"]) == 10000
+    logged = await auth_client.post(f"/api/v1/cashflow/recurring/{rule_id}/log")
+    assert logged.status_code == 200
+    projection = await auth_client.get("/api/v1/cashflow/projection?days=30")
+    assert float(projection.json()["data"]["starting_balance"]) == 18000
+    assert float(projection.json()["data"]["timeline"][0]["scheduled_inflow"]) == 0
+
+
+@pytest.mark.asyncio
+async def test_financial_health_calculates_from_user_data_and_handles_empty_forecast(auth_client):
+    empty = await auth_client.get("/api/v1/cashflow/financial-health")
+    assert empty.status_code == 200
+    assert empty.json()["data"]["score"] is None
+    await auth_client.put("/api/v1/cashflow/profile", json={"current_balance": 15000, "low_balance_threshold": 3000})
+    rule = await auth_client.post("/api/v1/cashflow/recurring", json={"title":"Rent", "amount": 2000, "rule_type":"expense", "due_day": datetime.date.today().day})
+    assert rule.status_code == 201
+    response = await auth_client.get("/api/v1/cashflow/financial-health")
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["score"] == 100
+    assert len(data["components"]) == 3
+    assert data["status"] == "resilient"
+    chat = await auth_client.post("/api/v1/ai/chat", json={"message": "What is my financial health score?"})
+    assert chat.status_code == 200
+    assert "100/100" in chat.json()["data"]["reply"]
+

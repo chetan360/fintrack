@@ -1,5 +1,64 @@
 # FinTrack — Project Progress
 
+## Hackathon milestone: First-impression and dashboard UX redesign
+
+- Rebuilt the sign-in experience as a responsive split-screen introduction, with a clearly labeled illustrative cash-flow preview and accessible form labels.
+- Introduced a prominent financial-health hero with real score and risk details, grouped dashboard navigation into overview, planning and spending, and reduced competing actions. Simplified the sidebar and removed synthetic KPI sparklines.
+- Verified the local sign-in visually, production build and authenticated API/database integration. After updating the heading assertion, the focused dashboard and cash-flow tests passed. Signed-in visual review and production deployment remain pending; existing bundle-size warning remains.
+
+## Hackathon milestone: White and light-blue web identity
+
+- Replaced the beige/forest palette with white (`#ffffff`), a pale-blue canvas (`#f5f9ff`), soft-blue navigation and borders, and a restrained blue action color (`#235d91`). Updated shared Tailwind tokens, charts, authentication screens, dashboard card styling, and PWA metadata; amber/red remain for actual warnings.
+- Kept the sidebar and financial card light, with blue chart series and existing descriptive labels. Dark-mode preference is preserved. No financial calculation or API changes in this milestone.
+- Verified live local CSS and sign-in screenshot, all 82 frontend tests, authenticated financial-health API/database integration and production build. Signed-in visual review and deployment remain pending; existing bundle-size warning remains.
+
+## Hackathon milestone: Warm beige and forest-green web identity
+
+- Consolidated web color tokens around warm beige (`#f3efe6`), ivory (`#fffcf6`), sand borders, charcoal ink, and muted forest green (`#34543f`). Retained semantic amber and red warnings and distinct, muted categorical chart colors.
+- Refined dashboard cards, sidebar, navigation, authentication screens, AI quick input, chat, simulators and PWA theme colors. Removed distracting ambient effects and redundant sidebar badges; dark mode remains available, with light mode the default for new users and saved choices respected.
+- Explicitly linked the shared Tailwind palette to the stylesheet to refresh previously cached dev-server colors. Verified live CSS and visually checked the local sign-in screen; signed-in browser review is still pending.
+- Verified all 82 frontend tests, the authenticated financial-health API/database test, a production build, and clean diff whitespace. Existing large JS chunk warning remains. Native Android and production deployment are unchanged.
+
+## Hackathon milestone: Financial Health Score and product identity (web)
+
+- Rebranded the web app as **FinTrack — AI Financial Health & Cash-Flow Copilot** and the dashboard as Financial Command Center; updated the browser title, PWA names, navigation, registration, API description and README.
+- Added an authenticated 30-day Financial Health Score endpoint and dashboard hero, with a transparent 30/40/30 weighting for current reserve, forecast buffer coverage and cash-only runway. Missing components are excluded and remaining weights normalized; insufficient expense history produces no score.
+- Displays forecast risk separately from the score, and links to Finny, decision simulation and income resilience. Finny answers health-score questions using the same calculation. This is a FinTrack planning heuristic, not an official credit score.
+- Verified 2 backend unit tests, 1 authenticated database/API/chat integration test, 10 frontend health-score and PWA/mobile tests and a successful production build. Build retains a non-blocking large-chunk warning.
+- Next: validate the complete signed-in demo with representative records, including a low-score recovery journey. Native Android and deployed builds have not been updated.
+
+## Hackathon milestone: Irregular income and financial resilience (web)
+
+- Added the Income Resilience dashboard panel and authenticated forecast endpoint. It compares all expected income, user-marked reliable income, and recorded cash only over 30 days, including temporary one-off invoice/stipend inputs.
+- Displays uncertain-income share, minimum balance, buffer gap, time until a projected negative balance, and bill-pressure alerts in the reliable-income scenario. Assumptions are explicit; no probabilities are invented and no payments are recorded or persisted by the preview.
+- Connected Finny's supported no-income questions to the cash-only forecast. Projection events now include recurring rule IDs and exclude occurrences already logged on their scheduled date to avoid counting them twice.
+- Verified focused resilience, recovery, decision, and parser tests, authenticated cash-flow integration, and frontend interaction and production build. Expected-income inputs and reliability selections are temporary preview state, not saved preferences.
+- Next: validate the entire hackathon workflow on a representative demo account and prepare the final presentation.
+
+## Hackathon milestone: Personalized financial recovery planner (web)
+
+- Added an authenticated recovery-plan endpoint using the existing projection, actual 30-day expense category totals, and the user's recurring obligations. It calculates the daily reduction needed to protect the cash buffer and suggests bounded category cuts.
+- The dashboard and Finny chat expose an interactive planner. Categories start unchecked; only user-approved selections affect the preview. Recurring bills and common essential categories are excluded, and total savings are capped by the modeled variable spending.
+- The planner compares original and remaining buffer gaps, flags immediate gaps that future savings cannot fix, and charts scenario versus recovery. It is a hypothetical preview and makes no transaction or budget changes.
+- Verified 11 focused backend calculation/parser tests, 3 authenticated PostgreSQL/API integration tests, 3 frontend interaction tests, and a successful production web build. The planner's recommendations use deterministic data-based calculations, not an external LLM.
+- Next: test the complete hackathon demo with representative financial records, improve the presentation as needed, and consider irregular income confidence or bill collision alerts.
+
+## Hackathon milestone: Finny conversational decision copilot (web)
+
+- Finny now routes supported hypothetical purchase, emergency expense, and delayed-income questions to the existing cash-flow simulator, including a purchase combined with a delayed payday.
+- Common explicit requests use a deterministic parser; other recognized scenarios use structured AI extraction with a clarification fallback. All balance calculations stay in the backend projection engine.
+- Chat now presents forecast comparisons, risk dates, buffer gaps, possible purchase timing and a financial recovery gap, with a two-line cash-flow chart and an optional spending-cut line.
+- Verified parser and compound scenario tests, authenticated chat/API PostgreSQL tests and frontend chat/simulator interaction tests. Live external LLM extraction has not been verified; the provider integration was tested with a mock.
+- Next: add a personalized interactive recovery planner based on explicitly user-approved discretionary categories and prepare the demo.
+
+## Hackathon milestone: Financial Decision Simulator (web)
+
+- Added a 30-day decision simulation endpoint using the existing authenticated cash-flow projection. Supports one-time purchases, emergency expenses, and delays to the next scheduled income date.
+- Added a dashboard simulator with baseline, scenario and optional spending-reduction comparisons, cash-buffer gaps, first shortfall dates and earliest buffer-preserving purchase date within the forecast.
+- Hypothetical scenarios do not record transactions; no schema migration or dependency changes are required.
+- Verified three calculation tests, one authenticated API/PostgreSQL integration test, one frontend interaction test, and production frontend build.
+- Next: connect Finny's natural-language queries to the simulator with structured scenario inputs, improve recovery suggestions using user-approved discretionary categories, and prepare the hackathon demo.
+
 ## Phase Completed: Phase 1 — Environment & Project Scaffolding
 
 ### 1. Work Completed

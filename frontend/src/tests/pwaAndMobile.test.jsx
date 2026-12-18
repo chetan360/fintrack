@@ -19,12 +19,12 @@ describe('PWA Assets & Manifest Specification', () => {
     const raw = fs.readFileSync(manifestPath, 'utf8');
     const manifest = JSON.parse(raw);
 
-    expect(manifest.name).toBe('FinTrack — Expense & Live Budget Tracker');
+    expect(manifest.name).toBe('FinTrack — AI Financial Health & Cash-Flow Copilot');
     expect(manifest.short_name).toBe('FinTrack');
     expect(manifest.start_url).toBe('/');
     expect(manifest.display).toBe('standalone');
-    expect(manifest.theme_color).toBe('#059669');
-    expect(manifest.background_color).toBe('#0f172a');
+    expect(manifest.theme_color).toBe('#235d91');
+    expect(manifest.background_color).toBe('#f5f9ff');
     expect(Array.isArray(manifest.icons)).toBe(true);
 
     // Verify icons array contains 192, 512, and maskable icons
