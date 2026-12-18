@@ -7,6 +7,7 @@ from app.api.v1.endpoints import (
     budgets,
     dashboard,
     ai,
+    cashflow,
 )
 
 api_v1_router = APIRouter(prefix="/api/v1")
@@ -18,4 +19,5 @@ api_v1_router.include_router(expenses.router, prefix="/expenses", tags=["Expense
 api_v1_router.include_router(budgets.router, prefix="/budgets", tags=["Budgets"])
 api_v1_router.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboard"])
 api_v1_router.include_router(ai.router, prefix="/ai", tags=["AI"])
+api_v1_router.include_router(cashflow.router, prefix="/cashflow", tags=["Cashflow"])
 

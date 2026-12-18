@@ -25,19 +25,34 @@ window.addEventListener('appinstalled', () => {
   console.log('[PWA] FinTrack was successfully installed as an app');
 });
 
-// Register Service Worker in production and preview mode
-if ('serviceWorker' in navigator && process.env.NODE_ENV !== 'test') {
-  window.addEventListener('load', () => {
+// Register Service Worker ONLY in production builds; in dev mode clean up stale SW caches
+if ('serviceWorker' in navigator) {
+  if (import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((registration) => {
+          // Trigger immediate check for new versions on deploy
+          registration.update();
+          console.log('[PWA] ServiceWorker active and registered:', registration.scope);
+        })
+        .catch((error) => {
+          console.warn('[PWA] ServiceWorker registration notice:', error);
+        });
+    });
+  } else {
     navigator.serviceWorker
-      .register('/sw.js')
-      .then((registration) => {
-        // Trigger immediate check for new versions on deploy
-        registration.update();
-        console.log('[PWA] ServiceWorker active and registered:', registration.scope);
+      .getRegistrations()
+      .then((registrations) => {
+        registrations.forEach((registration) => registration.unregister());
       })
-      .catch((error) => {
-        console.warn('[PWA] ServiceWorker registration notice:', error);
-      });
-  });
+      .catch(() => {});
+    if ('caches' in window) {
+      caches
+        .keys()
+        .then((keys) => keys.forEach((key) => caches.delete(key)))
+        .catch(() => {});
+    }
+  }
 }
 

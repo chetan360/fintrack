@@ -8,7 +8,18 @@ from alembic import context
 from app.core.config import settings
 from app.db.base import Base
 # Import all models to ensure metadata is populated
-from app.models import Category, Expense, Budget  # noqa: F401
+from app.models import (  # noqa: F401
+    User,
+    RefreshToken,
+    PasswordResetToken,
+    EmailVerificationToken,
+    Category,
+    Expense,
+    Budget,
+    CashflowProfile,
+    Income,
+    RecurringRule,
+)
 
 config = context.config
 

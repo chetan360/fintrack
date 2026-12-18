@@ -13,6 +13,9 @@ if TYPE_CHECKING:
     from app.models.refresh_token import RefreshToken
     from app.models.password_reset import PasswordResetToken
     from app.models.email_verification import EmailVerificationToken
+    from app.models.cashflow_profile import CashflowProfile
+    from app.models.income import Income
+    from app.models.recurring_rule import RecurringRule
 
 
 class User(Base):
@@ -103,6 +106,28 @@ class User(Base):
     )
     email_verification_tokens: Mapped[List["EmailVerificationToken"]] = relationship(
         "EmailVerificationToken",
+        back_populates="user",
+        lazy="selectin",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    cashflow_profile: Mapped[Optional["CashflowProfile"]] = relationship(
+        "CashflowProfile",
+        back_populates="user",
+        uselist=False,
+        lazy="selectin",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    incomes: Mapped[List["Income"]] = relationship(
+        "Income",
+        back_populates="user",
+        lazy="selectin",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    recurring_rules: Mapped[List["RecurringRule"]] = relationship(
+        "RecurringRule",
         back_populates="user",
         lazy="selectin",
         cascade="all, delete-orphan",

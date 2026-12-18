@@ -294,48 +294,31 @@ FinTrack integrates a flexible, pluggable Artificial Intelligence engine designe
 
 ---
 
-## 13. Stakeholders
+## 16. Dedicated Native Android Application Specification
 
-- Product Owner
-- Development Team
-- QA/Testing Team
-- End Users (primary feedback source for each phase)
+### 16.1 Native Mobile Scope & UI/UX Standards
+- **World-Class Fintech Aesthetic**: Ultra-sleek Dark & Light Glassmorphism with deep emerald accents (`#10B981`, `#059669`), obsidian slate background (`#0B0F17`), tactile haptic feedback, fluid spring animations, and Google Fonts (Outfit + Inter).
+- **Navigation**: Floating glass bottom navigation bar (Dashboard, Expenses, Budgets, AI Advisor, Settings/Backup).
+- **Authentication**:
+  - Email/Password sign up & login with live strength validation.
+  - **Google One-Tap / Credential Manager Sign-In** for instant passwordless onboarding.
+  - Email verification & Forgot/Reset password flow.
+  - Secure encrypted session management with auto-refreshing JWTs.
 
----
+### 16.2 Full Mobile AI Features Suite
+1. **📷 Smart Camera & Gallery Receipt OCR**: Direct camera photo capture of bills/receipts or UPI payment screenshots with automatic parsing of merchant, amount (₹), date, and auto-category creation.
+2. **🎙️ Voice & Natural Language Quick-Add**: Native Android speech recognition allowing spoken transactions (English, Marathi, Hinglish) to auto-populate and categorize expenses in under 5 seconds.
+3. **💬 Conversational AI Financial Advisor**: Grounded interactive copilot answering personalized financial queries with live database statistics, quick suggestion chips, and voice input.
+4. **🔮 Predictive Cashflow Forecast & Anomaly Detection**: Month-end spend projection, category risk gauges, safe daily allowance (`₹/day`), and spike anomaly warnings.
+5. **🎭 Bilingual Mascot ("Finny")**: Dynamic animated avatar reacting with 5 financial mood states in English and मराठी.
 
-## 13. Future Scope — Phase-wise Roadmap
+### 16.3 Encrypted Backup & Restore System (`.enc`)
+- **Offline & Cloud-Agile Backup**:
+  - 1-Click creation of encrypted backup files: `expense_backup_YYYY_MM_DD.enc`.
+  - Strong client-side encryption using **AES-256-GCM** with optional user password/key derivation.
+  - Native Android Share Sheet integration: seamlessly save or share backup files to Google Drive, WhatsApp, Telegram, Local Storage, or Email.
+- **1-Click Restore & Reconcile**:
+  - Select `.enc` file via Android File Picker on fresh install or existing account.
+  - Instant cryptographic decryption & validation.
+  - Auto-reconciles categories, expenses, and budgets with zero data loss.
 
-| Phase | Theme | Features | Run-Test-Deploy Requirement |
-|-------|-------|----------|------------------------------|
-| **Phase 1 (V1 / MVP)** | Core Loop | Full expense CRUD, dynamic categories, dashboard with charts, search/filter/sort, budget goal with live balance, hamburger navigation | Build with live data layer, unit + integration test, deploy as standalone working app |
-| **Phase 2** | Login, Sync & Convenience | Login & multi-device sync, income tracking, recurring expenses (rent, subscriptions, EMI), receipt photo upload, multiple wallets/accounts (cash, bank, card), report export (PDF/Excel/CSV), dark mode | Each feature tested against real stored data, deployed as an update to Phase 1 app |
-| **Phase 3** | Social/Sharing | Split expenses (roommates/friends), shared budgets, multi-user/family accounts | Multi-user data flow tested for accuracy before deployment |
-| **Phase 4** | Smart & Advanced | Savings goals, multi-currency support, AI-based spend prediction, auto-categorization, bank/UPI/SMS auto-import, budget notifications, calendar heatmap of spend, year-view trends | AI/ML and integration modules tested independently, then deployed with monitoring |
-| **Phase 5** | Security & Personalization | Biometric lock, cloud backup, custom themes, reminders/notifications | Security features tested for edge cases (failed auth, sync conflicts) before deployment |
-| **Phase 6** | Monetization | Free vs Premium plans, ads (free tier) | Payment/subscription flow tested in sandbox before production deployment |
-
----
-
-## 14. Dependencies
-
-- Database/backend for persistent storage of expenses, categories, budgets
-- Charting library for dashboard visualizations (pie/donut + bar/line)
-- Authentication mechanism (introduced Phase 2 onward — PIN, later biometric)
-- Export library for CSV/PDF/Excel (Phase 1 nice-to-have, full in Phase 2)
-- Notification system (budget alerts, reminders — Phase 5)
-- Payment gateway (Phase 6, for premium plans)
-
----
-
-## 15. Timeline (Illustrative — to be finalized with dev team)
-
-| Phase | Estimated Duration |
-|-------|----------------------|
-| Phase 1 (V1 / MVP) | To be defined based on team capacity |
-| Phase 2 | To be defined post Phase 1 review |
-| Phase 3 | To be defined post Phase 2 review |
-| Phase 4 | To be defined post Phase 3 review |
-| Phase 5 | To be defined post Phase 4 review |
-| Phase 6 | To be defined post Phase 5 review |
-
-*Note: Each phase's timeline should only be finalized after the previous phase is successfully run, tested, and deployed.*

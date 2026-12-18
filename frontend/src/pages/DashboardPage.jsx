@@ -37,8 +37,11 @@ import Sparkline from '../components/dashboard/Sparkline';
 import SpotlightCard from '../components/common/SpotlightCard';
 import FinTrackCard3D from '../components/dashboard/FinTrackCard3D';
 import Coin3D from '../components/common/Coin3D';
+import CashflowPulseCard from '../components/cashflow/CashflowPulseCard';
+import CashflowProjectionChart from '../components/cashflow/CashflowProjectionChart';
 import { useBudgetStore } from '../store/useBudgetStore';
 import { useUIStore } from '../store/useUIStore';
+import { useCashflowStore } from '../store/useCashflowStore';
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
@@ -60,11 +63,17 @@ export const DashboardPage = () => {
   const [prefillExpense, setPrefillExpense] = useState(null);
   
   const { fetchAll, status } = useBudgetStore();
+  const {
+    summary: cashflowSummary,
+    isLoadingSummary: isLoadingCashflow,
+    fetchSummary: fetchCashflowSummary,
+  } = useCashflowStore();
   const { 
     openBillSplitter, 
     openSubscriptions, 
     openTimeMachine, 
     openCommandPalette,
+    openGlobalIncome,
     triggerConfetti,
   } = useUIStore();
 
@@ -72,6 +81,7 @@ export const DashboardPage = () => {
   const fetchOverview = useCallback(async () => {
     try {
       fetchAll();
+      fetchCashflowSummary();
       const [sumRes, compRes, catRes] = await Promise.all([
         dashboardApi.getSummary(),
         dashboardApi.getCompare(),
@@ -90,7 +100,7 @@ export const DashboardPage = () => {
       setIsLoadingCompare(false);
       setIsLoadingCategoryChart(false);
     }
-  }, [fetchAll]);
+      }, [fetchAll, fetchCashflowSummary]);
 
   // Fetch Time-series Trend Data with Granularity (daily/weekly/monthly)
   const fetchTrends = useCallback(async (gran) => {
@@ -194,6 +204,15 @@ export const DashboardPage = () => {
             </span>
           </button>
           <Button
+            onClick={() => openGlobalIncome('income')}
+            icon={Plus}
+            variant="secondary"
+            size="md"
+            className="flex-1 sm:flex-none"
+          >
+            Log Income
+          </Button>
+          <Button
             onClick={() => {
               setPrefillExpense(null);
               setIsExpenseModalOpen(true);
@@ -268,6 +287,22 @@ export const DashboardPage = () => {
           <Command className="w-3.5 h-3.5 text-slate-500" />
           <span>Spotlight (Ctrl+K)</span>
         </button>
+      </motion.div>
+
+      {/* Live Cash-Flow Pulse (Inflows, Net Cash Flow, Runway, Upcoming Obligations) */}
+      <motion.div variants={itemVariants}>
+        <CashflowPulseCard
+          cashflowSummary={cashflowSummary}
+          isLoading={isLoadingCashflow}
+          onOpenIncomeModal={() => openGlobalIncome('income')}
+          onOpenBalanceModal={() => openGlobalIncome('balance')}
+          onOpenRecurring={openSubscriptions}
+        />
+      </motion.div>
+
+      {/* 30-Day Cash-Flow Projection & Cash-Crunch Radar */}
+      <motion.div variants={itemVariants}>
+        <CashflowProjectionChart onOpenRecurring={openSubscriptions} />
       </motion.div>
 
       {/* Overspending Alert Banner */}

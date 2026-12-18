@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
   Calendar,
@@ -6,126 +6,128 @@ import {
   Trash2,
   Check,
   Receipt,
-  Sparkles,
-  AlertCircle,
-  Clock,
-  Tv,
-  Wifi,
-  Home,
-  Dumbbell,
-  ShieldCheck,
-  TrendingUp,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Database,
 } from 'lucide-react';
 import Button from '../common/Button';
 import { useUIStore } from '../../store/useUIStore';
-import { useExpenseStore } from '../../store/useExpenseStore';
-import { useCategoryStore } from '../../store/useCategoryStore';
+import { useCashflowStore } from '../../store/useCashflowStore';
 
-const DEFAULT_SUBSCRIPTIONS = [
-  { id: 'sub-1', name: 'Netflix Premium (4K)', amount: 649, renewalDay: 5, category: 'Entertainment', cycle: 'monthly' },
-  { id: 'sub-2', name: 'Spotify Individual', amount: 119, renewalDay: 12, category: 'Entertainment', cycle: 'monthly' },
-  { id: 'sub-3', name: 'Apartment Maintenance / Rent', amount: 12500, renewalDay: 1, category: 'Housing & Rent', cycle: 'monthly' },
-  { id: 'sub-4', name: 'JioFiber Broadband (100 Mbps)', amount: 825, renewalDay: 18, category: 'Utilities', cycle: 'monthly' },
-  { id: 'sub-5', name: 'Cult.fit Gym & Fitness', amount: 1450, renewalDay: 25, category: 'Health & Fitness', cycle: 'monthly' },
-];
+const normalizeMonthly = (amount, frequency) => {
+  const num = Number(amount) || 0;
+  if (frequency === 'weekly') return num * 4.33;
+  if (frequency === 'yearly') return num / 12;
+  return num;
+};
 
 export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
   const { addToast } = useUIStore();
-  const { addExpense } = useExpenseStore();
-  const { categories } = useCategoryStore();
-
-  const [subscriptions, setSubscriptions] = useState(() => {
-    try {
-      const saved = localStorage.getItem('fintrack_subscriptions');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return DEFAULT_SUBSCRIPTIONS;
-  });
+  const {
+    recurringRules,
+    isLoadingRecurring,
+    fetchRecurring,
+    addRecurring,
+    deleteRecurring,
+    logRecurring,
+  } = useCashflowStore();
 
   const [isAddingNew, setIsAddingNew] = useState(false);
-  const [newSub, setNewSub] = useState({
-    name: '',
+  const [filterType, setFilterType] = useState('all'); // 'all' | 'expense' | 'income'
+  const [newRule, setNewRule] = useState({
+    title: '',
+    rule_type: 'expense',
     amount: '',
-    renewalDay: 1,
-    category: 'Entertainment',
+    due_day: 1,
+    frequency: 'monthly',
+    category_name: 'Entertainment',
+    payment_mode: 'upi',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [loggingId, setLoggingId] = useState(null);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('fintrack_subscriptions', JSON.stringify(subscriptions));
-    } catch (e) {}
-  }, [subscriptions]);
+    if (isOpen) {
+      fetchRecurring();
+    }
+  }, [isOpen, fetchRecurring]);
+
+  const filteredRules = useMemo(() => {
+    if (filterType === 'all') return recurringRules;
+    return recurringRules.filter((r) => r.rule_type === filterType);
+  }, [recurringRules, filterType]);
+
+  const { totalMonthlyExpense, totalMonthlyIncome } = useMemo(() => {
+    let exp = 0;
+    let inc = 0;
+    for (const r of recurringRules) {
+      if (!r.is_active) continue;
+      const m = normalizeMonthly(r.amount, r.frequency);
+      if (r.rule_type === 'income') inc += m;
+      else exp += m;
+    }
+    return { totalMonthlyExpense: exp, totalMonthlyIncome: inc };
+  }, [recurringRules]);
 
   if (!isOpen) return null;
 
-  const totalMonthlyCommitment = subscriptions.reduce((sum, s) => sum + (parseFloat(s.amount) || 0), 0);
-  const annualCommitment = totalMonthlyCommitment * 12;
-
-  // Calculate days remaining until next renewal
-  const getDaysUntilRenewal = (renewalDay) => {
-    const today = new Date();
-    const currentDay = today.getDate();
-    if (renewalDay >= currentDay) {
-      return renewalDay - currentDay;
-    }
-    // Days left in current month + renewal day
-    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-    return (lastDayOfMonth - currentDay) + renewalDay;
-  };
-
-  const handleAddSubscription = (e) => {
+  const handleAddRule = async (e) => {
     e.preventDefault();
-    if (!newSub.name.trim() || !newSub.amount) {
-      addToast('Please provide a name and amount for the subscription.', 'error');
+    const amt = parseFloat(newRule.amount);
+    if (!newRule.title.trim() || !amt || amt <= 0) {
+      addToast('Please provide a valid title and positive amount.', 'error');
       return;
     }
 
-    const item = {
-      id: 'sub-' + Date.now(),
-      name: newSub.name.trim(),
-      amount: parseFloat(newSub.amount),
-      renewalDay: parseInt(newSub.renewalDay) || 1,
-      category: newSub.category || 'General',
-      cycle: 'monthly',
-    };
-
-    setSubscriptions((prev) => [...prev, item]);
-    setNewSub({ name: '', amount: '', renewalDay: 1, category: 'Entertainment' });
-    setIsAddingNew(false);
-    addToast(`Added "${item.name}" to Subscriptions Radar!`, 'success');
-  };
-
-  const handleDeleteSubscription = (id) => {
-    setSubscriptions((prev) => prev.filter((s) => s.id !== id));
-    addToast('Subscription removed from radar.', 'info');
-  };
-
-  const handleLogForThisMonth = async (sub) => {
-    setLoggingId(sub.id);
+    setIsSubmitting(true);
     try {
-      // Find matching category or fallback
-      const matchedCat = categories.find((c) =>
-        c.name.toLowerCase().includes(sub.category.toLowerCase()) ||
-        c.name.toLowerCase().includes('utilities') ||
-        c.name.toLowerCase().includes('bills')
-      ) || categories[0];
-
-      const today = new Date().toISOString().split('T')[0];
-
-      await addExpense({
-        title: sub.name,
-        amount: parseFloat(sub.amount),
-        category_id: matchedCat ? matchedCat.id : 1,
-        expense_date: today,
-        payment_mode: 'upi',
-        description: `Recurring bill / subscription (Monthly cycle: ${sub.renewalDay}th)`,
+      await addRecurring({
+        title: newRule.title.trim(),
+        rule_type: newRule.rule_type,
+        amount: amt,
+        due_day: Math.min(31, Math.max(1, parseInt(newRule.due_day, 10) || 1)),
+        frequency: newRule.frequency,
+        category_name: newRule.rule_type === 'income' ? 'Income' : newRule.category_name,
+        payment_mode: newRule.payment_mode,
+        is_active: true,
       });
-
-      addToast(`Logged ₹${sub.amount} for "${sub.name}" to this month's expenses!`, 'success');
+      setNewRule({
+        title: '',
+        rule_type: 'expense',
+        amount: '',
+        due_day: 1,
+        frequency: 'monthly',
+        category_name: 'Entertainment',
+        payment_mode: 'upi',
+      });
+      setIsAddingNew(false);
+      addToast('Recurring cash-flow rule saved to PostgreSQL!', 'success');
       if (onSuccess) onSuccess();
     } catch (err) {
-      addToast(err.message || 'Failed to log subscription expense.', 'error');
+      addToast(err.message || 'Failed to save recurring rule.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteRule = async (id) => {
+    try {
+      await deleteRecurring(id);
+      addToast('Recurring rule removed.', 'info');
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      addToast(err.message || 'Failed to delete recurring rule.', 'error');
+    }
+  };
+
+  const handleLogForMonth = async (rule) => {
+    setLoggingId(rule.id);
+    try {
+      const result = await logRecurring(rule.id);
+      addToast(result?.message || `Logged "${rule.title}" to PostgreSQL!`, 'success');
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      addToast(err.message || 'Failed to log recurring entry.', 'error');
     } finally {
       setLoggingId(null);
     }
@@ -133,14 +135,12 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
-      {/* Backdrop */}
       <div
         onClick={onClose}
         className="fixed inset-0 bg-slate-950/70 backdrop-blur-md transition-opacity"
         aria-label="Close modal"
       />
 
-      {/* Modal Container */}
       <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col my-auto z-10 animate-scale-up">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent">
@@ -151,175 +151,261 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white font-['Outfit']">
-                  Subscriptions & Recurring Bills Radar
+                  Recurring Cash-Flow & Bills Radar
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
-                  Radar
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <Database className="w-2.5 h-2.5" />
+                  Synced
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Track fixed monthly commitments, upcoming renewals & log bills with 1-click
+                Track recurring bills, EMIs, SIPs, and scheduled paydays in PostgreSQL
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6 overflow-y-auto max-h-[72vh]">
-          {/* Summary Bento Banner */}
+        <div className="p-6 space-y-5 overflow-y-auto max-h-[72vh]">
+          {/* Summary Bento */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-transparent border border-blue-500/20">
-              <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                Monthly Fixed Commitment
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-rose-500/10 via-orange-500/5 to-transparent border border-rose-500/20">
+              <span className="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                Monthly Fixed Outflows
               </span>
               <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white font-['Outfit']">
-                ₹{totalMonthlyCommitment.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹{totalMonthlyExpense.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {subscriptions.length} active recurring services tracked
+                Bills, rent, EMIs & subscriptions
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-500/10 via-violet-500/5 to-transparent border border-purple-500/20">
-              <span className="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                Annual Run Rate
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20">
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Monthly Scheduled Inflows
               </span>
               <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white font-['Outfit']">
-                ₹{annualCommitment.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹{totalMonthlyIncome.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Projected 12-month fixed outflow
+                Net recurring: {(totalMonthlyIncome - totalMonthlyExpense) >= 0 ? '+' : '-'}₹
+                {Math.abs(totalMonthlyIncome - totalMonthlyExpense).toLocaleString('en-IN', { maximumFractionDigits: 0 })}/mo
               </p>
             </div>
           </div>
 
-          {/* Subscriptions List */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white font-['Outfit']">
-                Active Subscriptions ({subscriptions.length})
-              </h3>
-              {!isAddingNew && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={Plus}
-                  onClick={() => setIsAddingNew(true)}
+          {/* Filter & Add Button */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              {[
+                { key: 'all', label: `All (${recurringRules.length})` },
+                { key: 'expense', label: 'Bills' },
+                { key: 'income', label: 'Paydays' },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setFilterType(tab.key)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    filterType === tab.key
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
                 >
-                  Add Subscription
-                </Button>
-              )}
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            {/* Inline Add Form */}
-            {isAddingNew && (
-              <form
-                onSubmit={handleAddSubscription}
-                className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3 animate-fade-in"
+            {!isAddingNew && (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={Plus}
+                onClick={() => setIsAddingNew(true)}
               >
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    Add Recurring Subscription / Bill
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsAddingNew(false)}
-                    className="text-xs text-slate-400 hover:text-slate-600"
-                  >
-                    Cancel
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div className="sm:col-span-2">
-                    <input
-                      type="text"
-                      value={newSub.name}
-                      onChange={(e) => setNewSub({ ...newSub, name: e.target.value })}
-                      placeholder="Service name (e.g. Disney+ Hotstar, Rent)..."
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={newSub.amount}
-                      onChange={(e) => setNewSub({ ...newSub, amount: e.target.value })}
-                      placeholder="Amount (₹)..."
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none font-['Outfit']"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                      Day of Month (1 - 31)
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="31"
-                      value={newSub.renewalDay}
-                      onChange={(e) => setNewSub({ ...newSub, renewalDay: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                      Category
-                    </label>
-                    <select
-                      value={newSub.category}
-                      onChange={(e) => setNewSub({ ...newSub, category: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    >
-                      <option value="Entertainment">Entertainment</option>
-                      <option value="Utilities">Utilities & WiFi</option>
-                      <option value="Housing & Rent">Housing & Rent</option>
-                      <option value="Health & Fitness">Health & Fitness</option>
-                      <option value="Investment / SIP">Investment / SIP</option>
-                      <option value="General">General</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-2 pt-1">
-                  <Button type="submit" size="sm" icon={Check}>
-                    Save to Radar
-                  </Button>
-                </div>
-              </form>
+                Add Recurring Rule
+              </Button>
             )}
+          </div>
 
-            {/* List */}
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-              {subscriptions.map((sub) => {
-                const daysLeft = getDaysUntilRenewal(sub.renewalDay);
+          {/* Inline Add Form */}
+          {isAddingNew && (
+            <form
+              onSubmit={handleAddRule}
+              className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3 animate-fade-in"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  New Recurring Bill or Scheduled Income
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsAddingNew(false)}
+                  className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+
+              {/* Type selector */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNewRule({ ...newRule, rule_type: 'expense' })}
+                  className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    newRule.rule_type === 'expense'
+                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500'
+                  }`}
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>Recurring Bill / EMI</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewRule({ ...newRule, rule_type: 'income' })}
+                  className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    newRule.rule_type === 'income'
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500'
+                  }`}
+                >
+                  <ArrowDownLeft className="w-3.5 h-3.5" />
+                  <span>Recurring Payday / Income</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="sm:col-span-2">
+                  <input
+                    type="text"
+                    value={newRule.title}
+                    onChange={(e) => setNewRule({ ...newRule, title: e.target.value })}
+                    placeholder={
+                      newRule.rule_type === 'income'
+                        ? 'e.g., Monthly Salary, Retainer...'
+                        : 'e.g., Rent, Netflix, JioFiber...'
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    value={newRule.amount}
+                    onChange={(e) => setNewRule({ ...newRule, amount: e.target.value })}
+                    placeholder="Amount (₹)"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none font-['Outfit']"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    Due Day (1–31)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="31"
+                    value={newRule.due_day}
+                    onChange={(e) => setNewRule({ ...newRule, due_day: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    Frequency
+                  </label>
+                  <select
+                    value={newRule.frequency}
+                    onChange={(e) => setNewRule({ ...newRule, frequency: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  >
+                    <option value="monthly">Monthly</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    {newRule.rule_type === 'income' ? 'Tag' : 'Category'}
+                  </label>
+                  <select
+                    value={newRule.category_name}
+                    onChange={(e) => setNewRule({ ...newRule, category_name: e.target.value })}
+                    disabled={newRule.rule_type === 'income'}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-60"
+                  >
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Utilities">Utilities</option>
+                    <option value="Rent">Rent</option>
+                    <option value="Health">Health</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <Button type="submit" size="sm" icon={Check} isLoading={isSubmitting}>
+                  Save Rule
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {/* Rules List */}
+          <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            {isLoadingRecurring && recurringRules.length === 0 ? (
+              <p className="text-xs text-slate-400 py-8 text-center">Loading recurring rules...</p>
+            ) : filteredRules.length === 0 ? (
+              <div className="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2">
+                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  No recurring bills or scheduled paydays saved yet.
+                </p>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                  Add your rent, subscriptions, EMIs, or monthly salary so the Cash-Flow Copilot can predict upcoming cash crunches.
+                </p>
+              </div>
+            ) : (
+              filteredRules.map((rule) => {
+                const daysLeft = rule.days_until_due ?? 0;
                 const isDueSoon = daysLeft <= 3;
                 const isDueToday = daysLeft === 0;
+                const isIncome = rule.rule_type === 'income';
 
                 return (
                   <div
-                    key={sub.id}
+                    key={rule.id}
                     className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-600 transition-all"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                        <Calendar className="w-5 h-5" />
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                          isIncome
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400'
+                        }`}
+                      >
+                        {isIncome ? <ArrowDownLeft className="w-5 h-5" /> : <Calendar className="w-5 h-5" />}
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                            {sub.name}
+                            {rule.title}
                           </p>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -330,18 +416,26 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
                                 : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                             }`}
                           >
-                            {isDueToday ? 'Due Today' : `Renews in ${daysLeft} days`}
+                            {isDueToday ? 'Due Today' : `In ${daysLeft}d`}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          {sub.category} • Every {sub.renewalDay}th of month
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 capitalize">
+                          {isIncome ? 'Scheduled Income' : rule.category_name} • {rule.frequency} (Day {rule.due_day})
+                          {rule.last_logged_date ? ` • Last logged ${rule.last_logged_date}` : ''}
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200 dark:border-slate-700">
-                      <span className="text-base font-bold text-slate-900 dark:text-white font-['Outfit']">
-                        ₹{Number(sub.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      <span
+                        className={`text-base font-bold font-['Outfit'] ${
+                          isIncome
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-900 dark:text-white'
+                        }`}
+                      >
+                        {isIncome ? '+' : ''}₹
+                        {Number(rule.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
 
                       <div className="flex items-center gap-1.5">
@@ -350,18 +444,18 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
                           variant="secondary"
                           size="sm"
                           icon={Receipt}
-                          isLoading={loggingId === sub.id}
-                          onClick={() => handleLogForThisMonth(sub)}
-                          title="Log as an expense for current month"
+                          isLoading={loggingId === rule.id}
+                          onClick={() => handleLogForMonth(rule)}
+                          title="Record into PostgreSQL for current period"
                           className="!py-1.5 !px-2.5 !text-xs"
                         >
-                          Log for Month
+                          Log Now
                         </Button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteSubscription(sub.id)}
-                          className="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
-                          title="Delete subscription"
+                          onClick={() => handleDeleteRule(rule.id)}
+                          className="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                          title="Delete recurring rule"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -369,15 +463,15 @@ export const SubscriptionsModal = ({ isOpen, onClose, onSuccess }) => {
                     </div>
                   </div>
                 );
-              })}
-            </div>
+              })
+            )}
           </div>
         </div>
 
         {/* Footer */}
         <div className="px-6 py-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Never miss an unwanted auto-debit renewal again.
+            Stored in PostgreSQL & factored into your cash-flow runway.
           </p>
           <Button type="button" variant="secondary" onClick={onClose}>
             Done

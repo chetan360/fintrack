@@ -1,4 +1,5 @@
 import json
+import logging
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
@@ -19,6 +20,8 @@ from app.schemas.expense import (
     ExpenseImportJsonPayload,
 )
 from app.schemas.common import ResponseEnvelope
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -78,9 +81,10 @@ async def create_expense(
     except HTTPException:
         raise
     except Exception as exc:
+        logger.error("Failed to create expense: %s", exc, exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Failed to create expense: {str(exc)}",
+            detail="Failed to create expense. Please check the entered data.",
         )
 
 

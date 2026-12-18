@@ -15,6 +15,9 @@ from app.models.user import User
 from app.models.category import Category
 from app.models.expense import Expense
 from app.models.budget import Budget
+from app.models.cashflow_profile import CashflowProfile
+from app.models.income import Income
+from app.models.recurring_rule import RecurringRule
 from app.models.refresh_token import RefreshToken
 from app.models.password_reset import PasswordResetToken
 from app.api.dependencies import limiter

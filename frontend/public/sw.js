@@ -1,5 +1,5 @@
-// FinTrack PWA Service Worker (v2.0.0)
-const CACHE_NAME = 'fintrack-shell-v2';
+// FinTrack PWA Service Worker (v3.0.0)
+const CACHE_NAME = 'fintrack-shell-v3';
 
 // Critical app shell assets to precache on install
 const PRECACHE_ASSETS = [
@@ -52,6 +52,15 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
+
+  // Never intercept Vite dev modules or HMR endpoints
+  if (
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.includes('node_modules')
+  ) {
+    return;
+  }
 
   // 1. Backend API calls: Let browser and Axios communicate directly with the live backend
   // Only intervene when the client is explicitly offline to return cached data or an offline notice

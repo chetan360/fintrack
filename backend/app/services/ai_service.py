@@ -34,6 +34,7 @@ from app.schemas.ai import (
 from app.schemas.budget import BudgetCreate
 from app.services.ai.factory import AIFactory
 from app.services.budget_service import BudgetService
+from app.services.cashflow_service import CashflowService
 from app.services.category_service import CategoryService
 from app.services.dashboard_service import DashboardService
 
@@ -369,148 +370,6 @@ class AIService:
         return extracted
 
     @classmethod
-    async def chat_with_advisor(
-        cls,
-        session: AsyncSession,
-        user_id: UUID,
-        message: str,
-        history: Optional[List[AIChatMessage]] = None,
-    ) -> AIChatResponse:
-        """
-        Interactive personal financial advisor chatbot grounded in real-time user financial data.
-        """
-        today = date.today()
-        summary = None
-        comparison = None
-        budget_status = None
-        top_cats = "No spending recorded this month"
-        recent_txs = "No recent transactions"
-        overall_budget_str = "Not set"
-        overspent_str = "None (All category budgets on track)"
-        mom_str = "No previous month baseline available"
-        overspent_list = []
-
-        # 1. Fetch real-time user financial context safely
-        try:
-            summary = await DashboardService.get_summary(session, user_id, today=today)
-            comparison = await DashboardService.get_compare(session, user_id, today=today)
-            budget_status = await BudgetService.get_status(session, period_month=today, user_id=user_id)
-
-            if summary and summary.top_categories:
-                top_cats = ", ".join(
-                    [
-                        f"{c.category_name}: ₹{float(c.total_amount):.2f} ({c.percentage:.1f}%)"
-                        for c in summary.top_categories
-                    ]
-                )
-
-            if summary and summary.recent_expenses:
-                recent_txs = "; ".join(
-                    [f"{e.title} (₹{float(e.amount):.2f} on {e.expense_date})" for e in summary.recent_expenses[:5]]
-                )
-
-            if budget_status and budget_status.overall:
-                overall_budget_str = (
-                    f"Limit ₹{float(budget_status.overall.limit_amount):.2f}, "
-                    f"Spent ₹{float(budget_status.overall.spent_amount):.2f} "
-                    f"({budget_status.overall.percentage_used:.1f}%, Status: {budget_status.overall.status})"
-                )
-
-            if budget_status and budget_status.categories:
-                overspent_list = [b for b in budget_status.categories if b.status == "over_budget"]
-                if overspent_list:
-                    overspent_str = ", ".join(
-                        [f"{b.category_name} (Spent ₹{float(b.spent_amount):.2f} of ₹{float(b.limit_amount):.2f})" for b in overspent_list]
-                    )
-
-            if comparison and comparison.previous_month_total > 0:
-                mom_str = f"Change from last month: {comparison.percentage_change:+.1f}%"
-        except Exception as ctx_err:
-            logger.warning(f"[AIService] Failed to load full context for chat: {ctx_err}")
-
-        spent_month_val = float(summary.total_spent_current_month) if summary else 0.0
-        spent_total_val = float(summary.total_spent_overall) if summary else 0.0
-
-        grounded_context = (
-            f"--- USER'S LIVE FINANCIAL PROFILE (REAL GROUND TRUTH) ---\n"
-            f"Today's Date: {today.isoformat()} ({today.strftime('%B %Y')})\n"
-            f"Total Spent This Month ({today.strftime('%B')}): ₹{spent_month_val:.2f}\n"
-            f"Overall Monthly Budget: {overall_budget_str}\n"
-            f"Month-over-Month Trend: {mom_str}\n"
-            f"Top Spending Categories This Month: {top_cats}\n"
-            f"Overspending Categories: {overspent_str}\n"
-            f"Recent Transactions: {recent_txs}\n"
-            f"Total Lifetime Spent in FinTrack: ₹{spent_total_val:.2f}\n"
-            f"----------------------------------------------------------"
-        )
-
-        system_instruction = (
-            "You are FinTrack AI, an intelligent, empathetic, and highly practical personal financial advisor and copilot.\n"
-            "You are speaking to a user about their personal finances in India.\n\n"
-            f"{grounded_context}\n\n"
-            "Instructions:\n"
-            "1. Ground all your advice, answers, and analysis strictly in the real financial numbers provided above. Use the Indian Rupee symbol (₹).\n"
-            "2. If the user asks about their spending, budgets, savings, or habits, cite their actual categories, amounts, and percentages.\n"
-            "3. Be concise, structured, and polite. Use Markdown formatting (bold numbers, bullet points, headers) for easy reading.\n"
-            "4. If the user asks for suggestions to save money, give 2-3 specific, realistic, and actionable tips targeting their highest spend categories.\n"
-            "5. If no data exists or spending is 0, give friendly encouragement on how to start tracking.\n"
-            "6. Keep responses under 200 words unless the user explicitly asks for a detailed breakdown."
-        )
-
-        # Build prompt with history safely
-        history_text = ""
-        if history:
-            history_lines = []
-            for h in history[-6:]:  # Keep last 6 turns for context
-                role_val = getattr(h, "role", None) or (h.get("role") if isinstance(h, dict) else "user")
-                content_val = getattr(h, "content", None) or (h.get("content") if isinstance(h, dict) else "")
-                role_label = "User" if role_val == "user" else "Advisor"
-                history_lines.append(f"{role_label}: {content_val}")
-            history_text = "Conversation History:\n" + "\n".join(history_lines) + "\n\n"
-
-        prompt = f"{history_text}User: {message}\nAdvisor:"
-
-        try:
-            provider = AIFactory.get_provider()
-            reply_text = await provider.generate_text(
-                prompt=prompt,
-                system_prompt=system_instruction,
-                temperature=0.4,
-                max_tokens=800,
-            )
-        except Exception as ai_err:
-            logger.warning(f"[AIService] AI chat provider failed ({ai_err}), using grounded financial guidance fallback.")
-            spent_val = f"₹{spent_month_val:.2f}"
-            reply_text = (
-                f"### 📊 Your Financial Snapshot\n\n"
-                f"- **Total Spent This Month:** {spent_val}\n"
-                f"- **Top Categories:** {top_cats}\n"
-                f"- **Budget Status:** {overall_budget_str}\n\n"
-                f"💡 **Tip:** Tracking your daily expenses with specific categories and setting monthly limits is the best way to optimize your savings."
-            )
-
-        # Generate smart suggested follow-up prompts
-        suggested_actions = [
-            "How can I cut expenses by 10%?",
-            "What is my biggest expense category?",
-            "Am I on track for my budget?",
-        ]
-
-        return AIChatResponse(
-            reply=reply_text.strip(),
-            suggested_actions=suggested_actions,
-            referenced_metrics={
-                "total_spent_current_month": spent_month_val,
-                "top_category": (
-                    summary.top_categories[0].category_name
-                    if summary and summary.top_categories
-                    else None
-                ),
-                "overspending_count": len(overspent_list),
-            },
-        )
-
-    @classmethod
     async def get_spending_forecast(
         cls,
         session: AsyncSession,
@@ -525,14 +384,19 @@ class AIService:
         days_passed = max(1, today.day)
         days_remaining = max(1, days_in_month - days_passed)
 
-        # 1. Fetch current month summary, comparison, and budgets
+        # 1. Fetch current month summary, comparison, budgets, and live cash-flow telemetry
         summary = await DashboardService.get_summary(session, user_id, today=today)
         comparison = await DashboardService.get_compare(session, user_id, today=today)
         budget_status = await BudgetService.get_status(session, period_month=today, user_id=user_id)
+        cashflow_summary = await CashflowService.get_summary(session, user_id=user_id, today=today)
 
         curr_spent = float(summary.total_spent_current_month)
         daily_velocity = curr_spent / days_passed
-        projected_total = round(curr_spent + (daily_velocity * (days_in_month - days_passed)), 2)
+        upcoming_bills_7d = float(cashflow_summary.upcoming_bills_7d or 0)
+        projected_total = round(
+            curr_spent + (daily_velocity * (days_in_month - days_passed)) + upcoming_bills_7d,
+            2,
+        )
 
         # 2. Daily safe allowance calculation
         daily_allowance = 0.0
@@ -618,6 +482,8 @@ class AIService:
             f"Daily Velocity: ₹{daily_velocity:,.2f}/day\n"
             f"Recommended Safe Daily Spend: ₹{daily_allowance:,.2f}/day\n"
             f"Previous Month Total: ₹{float(comparison.previous_month_total):,.2f}\n"
+            f"Liquid Balance: ₹{float(cashflow_summary.current_balance):,.2f} | Upcoming 7d Recurring Bills: ₹{upcoming_bills_7d:,.2f}\n"
+            f"Monthly Scheduled Income: ₹{float(cashflow_summary.recurring_income_monthly):,.2f} | Monthly Fixed Bills: ₹{float(cashflow_summary.recurring_expense_monthly):,.2f}\n"
             f"Top Categories Run-Rate: {', '.join([f'{c.category_name} (curr ₹{c.current_spend} -> proj ₹{c.predicted_month_end})' for c in category_forecasts])}\n"
             f"Detected Anomalies: {len(anomalies)} spikes found.\n"
         )
@@ -975,8 +841,12 @@ class AIService:
                 if cat_name and cat_name.lower() == target_cat_name.lower():
                     target_cat_spent += float(e.amount)
 
-        # 2. Fetch Budgets
+        # 2. Fetch Budgets & Live Cash-Flow Balance / Upcoming Bills
         budget_status = await BudgetService.get_status(session=session, period_month=start_date, user_id=user_id)
+        cashflow_summary = await CashflowService.get_summary(session=session, user_id=user_id, today=today)
+        liquid_balance = float(cashflow_summary.current_balance or 0)
+        upcoming_bills_7d = float(cashflow_summary.upcoming_bills_7d or 0)
+        low_threshold = float(cashflow_summary.low_balance_threshold or 2000)
         overall_limit = float(budget_status.overall.limit_amount) if budget_status.overall and budget_status.overall.limit_amount else None
 
         cat_limit: Optional[float] = None
@@ -1045,6 +915,16 @@ class AIService:
                 verdict = "CAUTION"
                 score = max(50, score - 20)
 
+        # Adjust for live liquid cash-flow buffer & upcoming 7-day bills
+        if liquid_balance > 0:
+            projected_post_purchase_buffer = liquid_balance - upcoming_bills_7d - monthly_deduction
+            if projected_post_purchase_buffer < 0:
+                verdict = "NOT_RECOMMENDED"
+                score = min(score, 32)
+            elif projected_post_purchase_buffer < low_threshold and verdict == "SAFE_TO_BUY":
+                verdict = "CAUTION"
+                score = max(48, score - 22)
+
         # 5. LLM Prompt for qualitative insights & alternatives
         prompt = f"""
 You are FinTrack's Chief Financial Officer and AI Affordability Advisor.
@@ -1066,6 +946,7 @@ USER'S BUDGET CONTEXT:
 - Daily Safe Spending Before Purchase: ₹{daily_budget_before:,.2f}/day
 - Daily Safe Spending After Purchase: ₹{daily_budget_after:,.2f}/day
 - Days Remaining in Month: {days_remaining} days
+- Liquid Cash Balance: ₹{liquid_balance:,.2f} (Upcoming 7d Recurring Bills: ₹{upcoming_bills_7d:,.2f}, Safety Buffer: ₹{low_threshold:,.2f})
 - Mathematical Score: {score}/100, Base Verdict: {verdict}
 
 OUTPUT REQUIREMENTS:

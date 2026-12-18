@@ -19,12 +19,14 @@ import CommandPalette from '../common/CommandPalette';
 import BillSplitterModal from '../tools/BillSplitterModal';
 import SubscriptionsModal from '../tools/SubscriptionsModal';
 import TimeMachineModal from '../tools/TimeMachineModal';
+import IncomeModal from '../cashflow/IncomeModal';
 import AmbientAurora from '../common/AmbientAurora';
 import Confetti from '../common/Confetti';
 import { useUIStore } from '../../store/useUIStore';
 import { useExpenseStore } from '../../store/useExpenseStore';
 import { useBudgetStore } from '../../store/useBudgetStore';
 import { useCategoryStore } from '../../store/useCategoryStore';
+import { useCashflowStore } from '../../store/useCashflowStore';
 
 export const Layout = ({ children }) => {
   const {
@@ -51,11 +53,15 @@ export const Layout = ({ children }) => {
     closeSubscriptions,
     isTimeMachineOpen,
     closeTimeMachine,
+    isGlobalIncomeOpen,
+    incomeModalInitialTab,
+    closeGlobalIncome,
   } = useUIStore();
 
   const { fetchExpenses } = useExpenseStore();
   const { fetchBudgets } = useBudgetStore();
   const { fetchCategories } = useCategoryStore();
+  const { refreshAll: refreshCashflow } = useCashflowStore();
 
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -69,6 +75,7 @@ export const Layout = ({ children }) => {
     fetchExpenses();
     fetchBudgets();
     fetchCategories();
+    refreshCashflow();
   };
 
   return (
@@ -175,6 +182,13 @@ export const Layout = ({ children }) => {
       <TimeMachineModal
         isOpen={isTimeMachineOpen}
         onClose={closeTimeMachine}
+      />
+
+      <IncomeModal
+        isOpen={isGlobalIncomeOpen}
+        initialTab={incomeModalInitialTab}
+        onClose={closeGlobalIncome}
+        onSuccess={handleDataRefresh}
       />
 
       {/* FinTrack AI Copilot Floating Button & Chat Advisor Modal */}

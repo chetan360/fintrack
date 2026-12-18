@@ -2,7 +2,7 @@ import uuid
 from datetime import date, timedelta
 from decimal import Decimal
 from typing import List, Optional
-from sqlalchemy import select, func, and_, cast, Date
+from sqlalchemy import select, func, and_, cast, Date, DateTime
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.category import Category
 from app.models.expense import Expense
@@ -175,11 +175,11 @@ class DashboardService:
             date_to = today
 
         if granularity == "monthly":
-            trunc_field = cast(func.date_trunc("month", Expense.expense_date), Date)
+            trunc_field = cast(func.date_trunc("month", cast(Expense.expense_date, DateTime)), Date)
             if not date_from:
                 date_from = (date_to.replace(day=1) - timedelta(days=180)).replace(day=1)
         elif granularity == "weekly":
-            trunc_field = cast(func.date_trunc("week", Expense.expense_date), Date)
+            trunc_field = cast(func.date_trunc("week", cast(Expense.expense_date, DateTime)), Date)
             if not date_from:
                 date_from = date_to - timedelta(weeks=12)
         else:

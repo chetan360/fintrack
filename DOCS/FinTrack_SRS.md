@@ -44,14 +44,20 @@
 
 This combination is chosen deliberately from V1 onward so Phase 2+ features (auth, storage, realtime) can lean on Supabase's built-in services without a data-layer migration later.
 
-### 1.4 Universal AI Engine Layer (Multi-Model Architecture)
-| Concern | Architecture / Choice | Notes |
+### 1.5 Dedicated Native Android Tech Stack
+| Layer | Choice | Notes |
 |---|---|---|
-| Design Pattern | Strategy / Adapter Pattern | Standardized abstract interface `BaseLLMProvider` |
-| Supported Providers | **Google Gemini** (`gemini-2.0-flash`, `gemini-1.5-pro`), **OpenAI** (`gpt-4o-mini`, `gpt-4o`), **Anthropic** (`claude-3-5-haiku`, `claude-3-5-sonnet`) | 100% environment-variable driven (`AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`) |
-| Structured Outputs | Pydantic JSON Schemas enforced at prompt & response validation level | Guaranteed deterministic payload structure across all LLM providers |
-| Multimodal Vision | Base64 / Binary Image OCR Extraction (JPEG, PNG, WEBP) | For receipt, bill, and UPI payment screenshot scanning |
-| Security & Isolation | Prompt Injection Sanitization & Strict User-Level Context Scoping | AI only receives data strictly owned by the authenticated JWT user |
+| Language | **Kotlin 2.0+** | Modern, type-safe, coroutines & StateFlow support |
+| UI Framework | **Jetpack Compose + Material 3** | Declarative UI, Glassmorphism custom shaders, 60fps animations |
+| Architecture | **Clean Architecture + MVVM** | ViewModels with `StateFlow`/`asStateFlow()`, repository layer |
+| Networking | **Retrofit 2 + OkHttp 3** | Auto-refresh JWT Authenticator, logging interceptor |
+| JSON Serialization | **Kotlinx Serialization / Gson** | Type-safe JSON serialization matching FastAPI DTO schemas |
+| Cryptography | **Android Security Crypto (AES-256-GCM)** | `PBKDF2WithHmacSHA256` key derivation, 128-bit salt, 96-bit IV |
+| Local Storage | **EncryptedSharedPreferences / Jetpack DataStore** | Secure JWT storage and user preferences |
+| Vision & Camera | **CameraX + Android Photo Picker** | Integrated bill/receipt image capture & compression |
+| Voice Recognition | **Android SpeechRecognizer API** | Native speech-to-text with audio ripple feedback |
+| Navigation | **Jetpack Navigation Compose** | Type-safe single-activity navigation graph |
+| Charting | **Custom Compose Canvas & Vico Charts** | Donut charts with central indicators & spending trend lines |
 
 ---
 
@@ -554,3 +560,27 @@ Root ignores only cross-cutting/editor/OS artifacts — everything language-spec
 ## 11. Traceability Note
 
 Every requirement referenced above (FR-1 … FR-30) maps directly to the FinTrack PRD Section 7. This SRS does not introduce new product scope — it specifies *how* that scope is built, deployed, and operated.
+
+---
+
+## 12. Native Android Application & Encrypted Backup/Restore Technical Architecture
+
+### 12.1 Cryptographic Backup & Restore Engine (`.enc`)
+- **Encryption Algorithm**: AES-256-GCM (Galois/Counter Mode) with 128-bit authentication tag.
+- **Key Derivation Function (KDF)**: `PBKDF2WithHmacSHA256` with 65,536 iterations and 16-byte random salt.
+- **Payload Format**:
+  - `Header`: 4 bytes magic string (`FTBK`) + 1 byte version (`0x01`)
+  - `Salt`: 16 bytes random cryptographically secure salt
+  - `IV (Nonce)`: 12 bytes random GCM initialization vector
+  - `Ciphertext + Tag`: AES-GCM encrypted JSON payload containing `{ user_id, backup_date, categories, budgets, expenses }`
+- **Sharing & Import Flow**:
+  - File exported with extension `expense_backup_YYYY_MM_DD_HHMMSS.enc`.
+  - Android `Intent.ACTION_SEND` and `ActivityResultContracts.CreateDocument("application/octet-stream")` invoke the Android System Share Sheet to push to Google Drive, WhatsApp, Telegram, or File System.
+  - On import, `ActivityResultContracts.OpenDocument()` reads the encrypted stream, derives the AES key from user password, validates the 128-bit authentication tag, and initiates batch reconciliation with the backend.
+
+### 12.2 Google One-Tap & Credential Manager Authentication Flow
+- Integrates Google Play Services Credential Manager (`com.google.android.gms:play-services-auth:21.2.0`).
+- Retrieves Google ID Token (`id_token`).
+- Dispatches token to FastAPI endpoint `POST /api/v1/auth/google` with payload `{"id_token": "..."}`.
+- Stores received JWT `access_token` and `refresh_token` in `EncryptedSharedPreferences`.
+

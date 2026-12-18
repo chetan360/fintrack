@@ -115,6 +115,13 @@ export const useUIStore = create((set, get) => ({
   openTimeMachine: () => set({ isTimeMachineOpen: true }),
   closeTimeMachine: () => set({ isTimeMachineOpen: false }),
 
+  // Feature: Cash Inflow & Balance Core Modal
+  isGlobalIncomeOpen: false,
+  incomeModalInitialTab: 'income',
+  openGlobalIncome: (tab = 'income') =>
+    set({ isGlobalIncomeOpen: true, incomeModalInitialTab: tab }),
+  closeGlobalIncome: () => set({ isGlobalIncomeOpen: false }),
+
   // Financial Milestone Confetti Celebration
   isConfettiActive: false,
   triggerConfetti: () => {
