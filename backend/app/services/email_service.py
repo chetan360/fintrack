@@ -1,3 +1,4 @@
+import html
 import logging
 from email.header import Header
 from email.mime.multipart import MIMEMultipart
@@ -105,6 +106,131 @@ class EmailService:
             logger.error(f"[Email Error] Failed to send email to <{to_email}>: {exc}", exc_info=True)
             return False
 
+    @staticmethod
+    def _render_email_shell(
+        *,
+        page_title: str,
+        header_kicker: str,
+        greeting: str,
+        intro_html: str,
+        action_label: str,
+        action_url: str,
+        notice_html: str,
+        middle_html: str = "",
+    ) -> str:
+        """
+        Renders a cohesive, email-client-compatible FinTrack HTML template matching
+        the Calm Financial Cockpit identity across Gmail, Outlook, and Apple Mail.
+        """
+        safe_title = html.escape(page_title)
+        safe_kicker = html.escape(header_kicker)
+        safe_url = html.escape(action_url, quote=True)
+        safe_label = html.escape(action_label)
+
+        return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>{safe_title}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F6F3EC;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#14191F;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F6F3EC;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#FFFDF9;border:1px solid #DDD6C7;border-radius:20px;overflow:hidden;">
+          <!-- Saffron Top Accent Rule -->
+          <tr>
+            <td style="height:4px;background-color:#D96B27;font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+
+          <!-- Editorial Cockpit Banner -->
+          <tr>
+            <td style="background-color:#14191F;padding:32px 32px 28px 32px;border-bottom:1px solid #242B36;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td align="left" valign="middle">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td valign="middle" style="width:36px;height:36px;background-color:#D96B27;border-radius:10px;text-align:center;vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#FFFDF9;letter-spacing:-0.5px;">
+                          F
+                        </td>
+                        <td valign="middle" style="padding-left:12px;">
+                          <div style="font-family:Georgia,'Times New Roman',serif;font-size:23px;font-weight:700;color:#FFFDF9;letter-spacing:-0.4px;line-height:1.1;">
+                            FinTrack
+                          </div>
+                          <div style="font-size:11px;font-weight:600;color:#A0998C;letter-spacing:0.4px;margin-top:3px;">
+                            AI Financial Health &amp; Cash-Flow Copilot
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" valign="middle" style="padding-left:12px;">
+                    <span style="display:inline-block;padding:5px 10px;border-radius:999px;background-color:#1E2530;border:1px solid #2E3744;color:#FA7F35;font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;white-space:nowrap;">
+                      {safe_kicker}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Main Body -->
+          <tr>
+            <td style="padding:36px 32px 28px 32px;">
+              <h1 style="margin:0 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:600;color:#14191F;line-height:1.3;letter-spacing:-0.3px;">
+                {greeting}
+              </h1>
+              <p style="margin:0 0 24px 0;font-size:15px;line-height:1.65;color:#524C42;">
+                {intro_html}
+              </p>
+
+              {middle_html}
+
+              <!-- Primary Action Button -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:28px 0;">
+                <tr>
+                  <td align="center">
+                    <a href="{safe_url}" target="_blank" style="display:inline-block;background-color:#D96B27;color:#FFFDF9;font-size:14px;font-weight:700;text-decoration:none;padding:14px 30px;border-radius:12px;letter-spacing:0.2px;">
+                      {safe_label}
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Security Notice -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F6F3EC;border:1px solid #DDD6C7;border-left:4px solid #D96B27;border-radius:10px;margin-bottom:24px;">
+                <tr>
+                  <td style="padding:14px 18px;font-size:13px;line-height:1.55;color:#524C42;">
+                    {notice_html}
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Fallback Link -->
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#6B6458;word-break:break-all;">
+                If the button above does not work, copy and paste this secure link into your browser:<br>
+                <a href="{safe_url}" style="color:#D96B27;text-decoration:underline;">{safe_url}</a>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:20px 32px;background-color:#F6F3EC;border-top:1px solid #DDD6C7;text-align:center;font-size:11px;line-height:1.6;color:#6B6458;">
+              <strong style="color:#14191F;">FinTrack</strong> &middot; AI Financial Health &amp; Cash-Flow Copilot<br>
+              This is an automated security message. Please do not reply directly to this email.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
+
     @classmethod
     async def send_password_reset_email(
         cls,
@@ -117,157 +243,42 @@ class EmailService:
         """
         frontend_base = settings.FRONTEND_URL.rstrip("/")
         reset_link = f"{frontend_base}/reset-password?token={reset_token}"
-        greeting_name = user_name if user_name and user_name.strip() else "FinTrack User"
+        greeting_name = user_name.strip() if user_name and user_name.strip() else "FinTrack User"
+        safe_greeting_name = html.escape(greeting_name)
 
         subject = "Reset Your FinTrack Password"
 
         plain_text = f"""Hello {greeting_name},
 
-We received a request to reset your password for your FinTrack account.
+We received a request to reset the password for your FinTrack account (AI Financial Health & Cash-Flow Copilot).
 
-Please use the following link to set a new password:
+Please use the secure link below to set a new password:
 {reset_link}
 
 This link is valid for {settings.RESET_TOKEN_EXPIRE_MINUTES} minutes.
 
-If you did not request this password reset, please ignore this email or contact support if you have concerns.
+If you did not request this password reset, you can safely ignore this email — your account remains secure.
 
 Best regards,
 The FinTrack Team
 """
 
-        html_body = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reset Your FinTrack Password</title>
-  <style>
-    body {{
-      margin: 0;
-      padding: 0;
-      background-color: #0b0f19;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      color: #e2e8f0;
-    }}
-    .container {{
-      max-width: 560px;
-      margin: 40px auto;
-      background: #131b2e;
-      border: 1px solid #1e293b;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-    }}
-    .header {{
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      padding: 32px 24px;
-      text-align: center;
-    }}
-    .header h1 {{
-      margin: 0;
-      color: #ffffff;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }}
-    .header p {{
-      margin: 6px 0 0 0;
-      color: #ecfdf5;
-      font-size: 14px;
-      font-weight: 500;
-    }}
-    .content {{
-      padding: 36px 32px;
-    }}
-    .greeting {{
-      font-size: 18px;
-      font-weight: 600;
-      color: #ffffff;
-      margin-bottom: 16px;
-    }}
-    .message {{
-      font-size: 15px;
-      line-height: 1.6;
-      color: #94a3b8;
-      margin-bottom: 28px;
-    }}
-    .btn-wrapper {{
-      text-align: center;
-      margin: 32px 0;
-    }}
-    .btn {{
-      display: inline-block;
-      background: #10b981;
-      color: #ffffff !important;
-      font-size: 15px;
-      font-weight: 700;
-      text-decoration: none;
-      padding: 14px 32px;
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
-    }}
-    .notice {{
-      background: #1e293b;
-      border-left: 4px solid #10b981;
-      border-radius: 8px;
-      padding: 14px 18px;
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 24px;
-      line-height: 1.5;
-    }}
-    .fallback-url {{
-      word-break: break-all;
-      font-size: 12px;
-      color: #64748b;
-      margin-top: 24px;
-      line-height: 1.5;
-    }}
-    .fallback-url a {{
-      color: #10b981;
-      text-decoration: underline;
-    }}
-    .footer {{
-      padding: 24px 32px;
-      background: #0d1322;
-      border-top: 1px solid #1e293b;
-      text-align: center;
-      font-size: 12px;
-      color: #64748b;
-    }}
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>FinTrack</h1>
-      <p>Personal Expense &amp; Live Budget Tracker</p>
-    </div>
-    <div class="content">
-      <div class="greeting">Hello {greeting_name},</div>
-      <div class="message">
-        We received a request to reset the password for your FinTrack account. Click the button below to choose a new, secure password:
-      </div>
-      <div class="btn-wrapper">
-        <a href="{reset_link}" class="btn" target="_blank">Reset Password</a>
-      </div>
-      <div class="notice">
-        <strong>Security Notice:</strong> This link is valid for <strong>{settings.RESET_TOKEN_EXPIRE_MINUTES} minutes</strong>. If you did not request a password reset, you can safely ignore this email — your account remains completely secure.
-      </div>
-      <div class="fallback-url">
-        If the button above does not work, copy and paste this URL into your browser:<br>
-        <a href="{reset_link}">{reset_link}</a>
-      </div>
-    </div>
-    <div class="footer">
-      &copy; FinTrack. All rights reserved.<br>
-      This is an automated system email, please do not reply.
-    </div>
-  </div>
-</body>
-</html>
-"""
+        html_body = cls._render_email_shell(
+            page_title="Reset Your FinTrack Password",
+            header_kicker="Password Reset",
+            greeting=f"Hello {safe_greeting_name},",
+            intro_html=(
+                "We received a request to reset the password for your <strong style=\"color:#14191F;\">FinTrack</strong> "
+                "account. Use the button below to choose a new, secure password and return to your financial cockpit."
+            ),
+            action_label="Reset Password",
+            action_url=reset_link,
+            notice_html=(
+                f"<strong style=\"color:#14191F;\">Security Notice:</strong> This link expires in "
+                f"<strong style=\"color:#14191F;\">{settings.RESET_TOKEN_EXPIRE_MINUTES} minutes</strong>. "
+                "If you did not request a password reset, you can safely ignore this email — your account remains protected."
+            ),
+        )
 
         return await cls.send_email(
             to_email=to_email,
@@ -289,7 +300,8 @@ The FinTrack Team
         """
         frontend_base = settings.FRONTEND_URL.rstrip("/")
         verify_link = f"{frontend_base}/verify-email?token={verification_token}"
-        greeting_name = user_name if user_name and user_name.strip() else "FinTrack User"
+        greeting_name = user_name.strip() if user_name and user_name.strip() else "FinTrack User"
+        safe_greeting_name = html.escape(greeting_name)
 
         subject = "Verify Your FinTrack Email Address"
 
@@ -297,7 +309,7 @@ The FinTrack Team
 
         plain_text = f"""Hello {greeting_name},
 
-Welcome to FinTrack! Please verify your email address to complete your registration and secure your account.
+Welcome to FinTrack (AI Financial Health & Cash-Flow Copilot)! Please verify your email address to complete your registration and secure your account.
 {otp_text_section}
 You can verify your email by entering the 6-digit code above or by clicking the link below:
 {verify_link}
@@ -310,146 +322,39 @@ Best regards,
 The FinTrack Team
 """
 
+        safe_otp = html.escape(otp_code) if otp_code else ""
         otp_html_section = f"""
-      <div style="text-align: center; margin: 24px 0; padding: 20px; background: #0b0f19; border: 1px dashed #10b981; border-radius: 14px;">
-        <div style="font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; font-weight: 600;">6-Digit Verification Code</div>
-        <div style="font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #10b981; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;">{otp_code}</div>
-      </div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F6F3EC;border:1px dashed #D96B27;border-radius:14px;margin:0 0 24px 0;">
+                <tr>
+                  <td align="center" style="padding:20px 16px;">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#6B6458;margin-bottom:8px;">
+                      6-Digit Verification Code
+                    </div>
+                    <div style="font-size:32px;font-weight:800;letter-spacing:8px;color:#14191F;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;">
+                      {safe_otp}
+                    </div>
+                  </td>
+                </tr>
+              </table>
 """ if otp_code else ""
 
-        html_body = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verify Your FinTrack Email</title>
-  <style>
-    body {{
-      margin: 0;
-      padding: 0;
-      background-color: #0b0f19;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      color: #e2e8f0;
-    }}
-    .container {{
-      max-width: 560px;
-      margin: 40px auto;
-      background: #131b2e;
-      border: 1px solid #1e293b;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-    }}
-    .header {{
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      padding: 32px 24px;
-      text-align: center;
-    }}
-    .header h1 {{
-      margin: 0;
-      color: #ffffff;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }}
-    .header p {{
-      margin: 6px 0 0 0;
-      color: #ecfdf5;
-      font-size: 14px;
-      font-weight: 500;
-    }}
-    .content {{
-      padding: 36px 32px;
-    }}
-    .greeting {{
-      font-size: 18px;
-      font-weight: 600;
-      color: #ffffff;
-      margin-bottom: 16px;
-    }}
-    .message {{
-      font-size: 15px;
-      line-height: 1.6;
-      color: #94a3b8;
-      margin-bottom: 20px;
-    }}
-    .btn-wrapper {{
-      text-align: center;
-      margin: 28px 0;
-    }}
-    .btn {{
-      display: inline-block;
-      background: #10b981;
-      color: #ffffff !important;
-      font-size: 15px;
-      font-weight: 700;
-      text-decoration: none;
-      padding: 14px 32px;
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
-    }}
-    .notice {{
-      background: #1e293b;
-      border-left: 4px solid #10b981;
-      border-radius: 8px;
-      padding: 14px 18px;
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 24px;
-      line-height: 1.5;
-    }}
-    .fallback-url {{
-      word-break: break-all;
-      font-size: 12px;
-      color: #64748b;
-      margin-top: 24px;
-      line-height: 1.5;
-    }}
-    .fallback-url a {{
-      color: #10b981;
-      text-decoration: underline;
-    }}
-    .footer {{
-      padding: 24px 32px;
-      background: #0d1322;
-      border-top: 1px solid #1e293b;
-      text-align: center;
-      font-size: 12px;
-      color: #64748b;
-    }}
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>FinTrack</h1>
-      <p>Personal Expense &amp; Live Budget Tracker</p>
-    </div>
-    <div class="content">
-      <div class="greeting">Welcome to FinTrack, {greeting_name}!</div>
-      <div class="message">
-        Thank you for creating an account. Enter the 6-digit verification code below or click the button to verify your email and activate your account:
-      </div>
-      {otp_html_section}
-      <div class="btn-wrapper">
-        <a href="{verify_link}" class="btn" target="_blank">Verify My Email (1-Click)</a>
-      </div>
-      <div class="notice">
-        <strong>Note:</strong> This verification code and link are valid for <strong>{settings.VERIFICATION_TOKEN_EXPIRE_HOURS} hours</strong>. If you did not sign up for a FinTrack account, you can safely ignore this email.
-      </div>
-      <div class="fallback-url">
-        If the button above does not work, copy and paste this URL into your browser:<br>
-        <a href="{verify_link}">{verify_link}</a>
-      </div>
-    </div>
-    <div class="footer">
-      &copy; FinTrack. All rights reserved.<br>
-      This is an automated system email, please do not reply.
-    </div>
-  </div>
-</body>
-</html>
-"""
+        html_body = cls._render_email_shell(
+            page_title="Verify Your FinTrack Email",
+            header_kicker="Email Verification",
+            greeting=f"Welcome to FinTrack, {safe_greeting_name}.",
+            intro_html=(
+                "Thank you for creating your <strong style=\"color:#14191F;\">FinTrack</strong> account. "
+                "Enter the 6-digit verification code below or use the button to verify your email address and activate your cockpit."
+            ),
+            middle_html=otp_html_section,
+            action_label="Verify My Email",
+            action_url=verify_link,
+            notice_html=(
+                f"<strong style=\"color:#14191F;\">Note:</strong> This verification code and link remain valid for "
+                f"<strong style=\"color:#14191F;\">{settings.VERIFICATION_TOKEN_EXPIRE_HOURS} hours</strong>. "
+                "If you did not sign up for FinTrack, you can safely ignore this email."
+            ),
+        )
         if not settings.SMTP_PASSWORD or not settings.SMTP_PASSWORD.strip():
             logger.info(
                 f"[Email Dev Mode] Verification code for <{to_email}>: OTP={otp_code or 'N/A'}, Link={verify_link}"
