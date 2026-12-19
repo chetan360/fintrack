@@ -1,20 +1,18 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  TrendingUp, 
-  Wallet, 
-  CreditCard, 
+import {
+  TrendingUp,
+  Wallet,
+  CreditCard,
   AlertTriangle,
   Plus,
   Target,
-  Camera,
-  Sparkles,
   Users,
   Calendar,
   Hourglass,
   Command,
+  FlaskConical,
   ArrowUpRight,
-  PartyPopper,
 } from 'lucide-react';
 import { dashboardApi } from '../api/endpoints/dashboard';
 import { CardSkeleton } from '../components/common/Skeleton';
@@ -26,17 +24,13 @@ import BudgetModal from '../components/budgets/BudgetModal';
 import ReceiptScannerModal from '../components/expenses/ReceiptScannerModal';
 import ExpenseModal from '../components/expenses/ExpenseModal';
 import AIQuickInput from '../components/expenses/AIQuickInput';
-import FinancialMoodAvatar from '../components/dashboard/FinancialMoodAvatar';
 import AIForecastCard from '../components/dashboard/AIForecastCard';
 import CategoryPieChart from '../components/dashboard/CategoryPieChart';
 import SpendingTrendChart from '../components/dashboard/SpendingTrendChart';
 import MonthCompareWidget from '../components/dashboard/MonthCompareWidget';
 import TopCategoriesList from '../components/dashboard/TopCategoriesList';
 import AnimatedCounter from '../components/common/AnimatedCounter';
-
-import SpotlightCard from '../components/common/SpotlightCard';
 import FinTrackCard3D from '../components/dashboard/FinTrackCard3D';
-
 import CashflowPulseCard from '../components/cashflow/CashflowPulseCard';
 import CashflowProjectionChart from '../components/cashflow/CashflowProjectionChart';
 import DecisionSimulator from '../components/cashflow/DecisionSimulator';
@@ -45,14 +39,30 @@ import FinancialHealthCard from '../components/cashflow/FinancialHealthCard';
 import { useBudgetStore } from '../store/useBudgetStore';
 import { useUIStore } from '../store/useUIStore';
 import { useCashflowStore } from '../store/useCashflowStore';
+import {
+  DEMO_BUDGET_STATUS,
+  DEMO_CASHFLOW_SUMMARY,
+  DEMO_CATEGORY_CHART,
+  DEMO_COMPARE_DATA,
+  DEMO_DASHBOARD_SUMMARY,
+  DEMO_TREND_DATA,
+} from '../data/demoData';
+
+const DASHBOARD_SECTIONS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'plan-ahead', label: 'Plan ahead' },
+  { id: 'spending', label: 'Spending & budgets' },
+  { id: 'ai-forecast', label: 'AI forecast' },
+];
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
-  const [summary, setSummary] = useState(null);
-  const [categoryChartData, setCategoryChartData] = useState([]);
-  const [trendData, setTrendData] = useState([]);
-  const [compareData, setCompareData] = useState(null);
+  const [liveSummary, setLiveSummary] = useState(null);
+  const [liveCategoryChartData, setLiveCategoryChartData] = useState([]);
+  const [liveTrendData, setLiveTrendData] = useState([]);
+  const [liveCompareData, setLiveCompareData] = useState(null);
   const [granularity, setGranularity] = useState('daily');
+  const [activeTab, setActiveTab] = useState('overview');
 
   const [isLoadingSummary, setIsLoadingSummary] = useState(true);
   const [isLoadingCategoryChart, setIsLoadingCategoryChart] = useState(true);
@@ -64,37 +74,48 @@ export const DashboardPage = () => {
   const [isReceiptScannerOpen, setIsReceiptScannerOpen] = useState(false);
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
   const [prefillExpense, setPrefillExpense] = useState(null);
-  
+
   const { fetchAll, status } = useBudgetStore();
   const {
-    summary: cashflowSummary,
+    summary: storeCashflowSummary,
     isLoadingSummary: isLoadingCashflow,
     fetchSummary: fetchCashflowSummary,
+    recurringRules,
+    fetchRecurring,
   } = useCashflowStore();
-  const { 
-    openBillSplitter, 
-    openSubscriptions, 
-    openTimeMachine, 
+  const {
+    openBillSplitter,
+    openSubscriptions,
+    openTimeMachine,
     openCommandPalette,
     openGlobalIncome,
     openGlobalAIChat,
-    triggerConfetti,
+    openGlobalAffordability,
+    isDemoMode,
+    toggleDemoMode,
   } = useUIStore();
 
-  // Fetch Summary & MoM comparison
   const fetchOverview = useCallback(async () => {
+    if (isDemoMode) {
+      setIsLoadingSummary(false);
+      setIsLoadingCompare(false);
+      setIsLoadingCategoryChart(false);
+      setError(null);
+      return;
+    }
     try {
       fetchAll();
       fetchCashflowSummary();
+      fetchRecurring();
       const [sumRes, compRes, catRes] = await Promise.all([
         dashboardApi.getSummary(),
         dashboardApi.getCompare(),
         dashboardApi.getByCategory(),
       ]);
 
-      setSummary(sumRes.data);
-      setCompareData(compRes.data);
-      setCategoryChartData(catRes.data || []);
+      setLiveSummary(sumRes.data);
+      setLiveCompareData(compRes.data);
+      setLiveCategoryChartData(catRes.data || []);
       setIsLoadingSummary(false);
       setIsLoadingCompare(false);
       setIsLoadingCategoryChart(false);
@@ -104,20 +125,26 @@ export const DashboardPage = () => {
       setIsLoadingCompare(false);
       setIsLoadingCategoryChart(false);
     }
-      }, [fetchAll, fetchCashflowSummary]);
+  }, [fetchAll, fetchCashflowSummary, fetchRecurring, isDemoMode]);
 
-  // Fetch Time-series Trend Data with Granularity (daily/weekly/monthly)
-  const fetchTrends = useCallback(async (gran) => {
-    setIsLoadingTrend(true);
-    try {
-      const res = await dashboardApi.getOverTime({ granularity: gran });
-      setTrendData(res.data || []);
-    } catch (err) {
-      console.error('Failed to load spending trend:', err);
-    } finally {
-      setIsLoadingTrend(false);
-    }
-  }, []);
+  const fetchTrends = useCallback(
+    async (gran) => {
+      if (isDemoMode) {
+        setIsLoadingTrend(false);
+        return;
+      }
+      setIsLoadingTrend(true);
+      try {
+        const res = await dashboardApi.getOverTime({ granularity: gran });
+        setLiveTrendData(res.data || []);
+      } catch (err) {
+        console.error('Failed to load spending trend:', err);
+      } finally {
+        setIsLoadingTrend(false);
+      }
+    },
+    [isDemoMode]
+  );
 
   useEffect(() => {
     fetchOverview();
@@ -126,6 +153,15 @@ export const DashboardPage = () => {
   useEffect(() => {
     fetchTrends(granularity);
   }, [fetchTrends, granularity]);
+
+  const summary = isDemoMode ? DEMO_DASHBOARD_SUMMARY : liveSummary;
+  const categoryChartData = isDemoMode ? DEMO_CATEGORY_CHART : liveCategoryChartData;
+  const trendData = isDemoMode ? DEMO_TREND_DATA : liveTrendData;
+  const compareData = isDemoMode ? DEMO_COMPARE_DATA : liveCompareData;
+  const cashflowSummary = isDemoMode ? DEMO_CASHFLOW_SUMMARY : storeCashflowSummary;
+  const activeBudgetOverall = isDemoMode
+    ? DEMO_BUDGET_STATUS.overall
+    : status?.overall || summary?.overall_budget_status;
 
   const handleGranularityChange = (newGran) => {
     setGranularity(newGran);
@@ -136,20 +172,23 @@ export const DashboardPage = () => {
     return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
 
-  // Animation variants
+  const handleSectionJump = (id) => {
+    setActiveTab(id);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const containerVariants = {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.08,
-      },
+      transition: { staggerChildren: 0.06 },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 14 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
+    hidden: { opacity: 0, y: 12 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } },
   };
 
   return (
@@ -157,30 +196,51 @@ export const DashboardPage = () => {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="space-y-5 sm:space-y-6"
+      className="space-y-6 sm:space-y-8"
     >
-      {/* Top Header */}
+      {/* Demo Mode Banner (client-side only) */}
+      {isDemoMode && (
+        <div className="rounded-2xl px-4 py-3 bg-[#D96B27]/10 border border-[#D96B27]/35 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#14191F] dark:text-[#F3F0EA]">
+            <FlaskConical className="w-4 h-4 text-[#D96B27] shrink-0" />
+            <span>
+              <strong className="font-semibold">Demo data active:</strong> Showing illustrative Indian cash-flow telemetry (salary, rent, UPI, EMI, SIP). Zero writes to PostgreSQL.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={toggleDemoMode}
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#14191F] dark:bg-[#F3F0EA] text-[#FFFDF9] dark:text-[#0E1116] cursor-pointer"
+          >
+            Exit Demo Data
+          </button>
+        </div>
+      )}
+
+      {/* Cockpit Header */}
       <motion.div variants={itemVariants} className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5">
-
-            <h1 className="text-2xl sm:text-[32px] font-semibold tracking-tight text-slate-900 dark:text-white font-['Outfit']">
-              Financial Command Center
-            </h1>
-            <button
-              type="button"
-              onClick={triggerConfetti}
-              title="Celebrate financial wins!"
-              className="p-1 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-all cursor-pointer active:scale-90"
-            >
-              <PartyPopper className="w-5 h-5 text-amber-500" />
-            </button>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1">
-            Your balance, upcoming bills and financial outlook at a glance.
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#D96B27] dark:text-[#FA7F35]">
+            Calm Financial Cockpit
+          </p>
+          <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#14191F] dark:text-[#F3F0EA] font-editorial mt-0.5">
+            Financial Command Center
+          </h1>
+          <p className="text-xs sm:text-sm text-[#524C42] dark:text-[#A0998C] mt-1">
+            Health score, cash-flow horizon, and purchase decisions in one disciplined view.
           </p>
         </div>
-        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <Button
+            onClick={openGlobalAffordability}
+            icon={Target}
+            variant="secondary"
+            size="md"
+            className="flex-1 sm:flex-none"
+          >
+            Can I Afford This?
+          </Button>
           <Button
             onClick={() => openGlobalIncome('income')}
             icon={Plus}
@@ -204,29 +264,63 @@ export const DashboardPage = () => {
         </div>
       </motion.div>
 
-      <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-        {[['overview', 'Overview'], ['plan-ahead', 'Plan ahead'], ['spending', 'Spending & budgets'], ['ai-forecast', 'AI forecast']].map(([id, label]) => (
-          <a key={id} href={'#' + id} className="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-emerald-700 dark:hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 transition-colors">{label}</a>
-        ))}
+      {/* Animated Cockpit Section Tabs */}
+      <nav
+        aria-label="Dashboard sections"
+        className="flex flex-wrap items-center gap-1.5 border-b border-[#DDD6C7] dark:border-[#242B36] pb-3"
+      >
+        {DASHBOARD_SECTIONS.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <a
+              key={tab.id}
+              href={`#${tab.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                handleSectionJump(tab.id);
+              }}
+              className={`relative px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors min-h-[38px] inline-flex items-center ${
+                isActive
+                  ? 'text-[#FFFDF9] dark:text-[#0E1116]'
+                  : 'text-[#524C42] dark:text-[#A0998C] hover:text-[#14191F] dark:hover:text-[#F3F0EA] hover:bg-[#EDE8DD] dark:hover:bg-[#1E2530]'
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="dashboardActiveTab"
+                  transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                  className="absolute inset-0 rounded-xl bg-[#14191F] dark:bg-[#F3F0EA] -z-0"
+                />
+              )}
+              <span className="relative z-10">{tab.label}</span>
+            </a>
+          );
+        })}
       </nav>
 
-      <motion.div id="overview" className="scroll-mt-24" variants={itemVariants}>
-        <FinancialHealthCard refreshKey={cashflowSummary} onOpenFinny={openGlobalAIChat} onOpenBalance={() => openGlobalIncome('balance')} onOpenRecurring={openSubscriptions} />
-      </motion.div>
+      {/* TIER 1 — HERO: Financial Health Index & Cash-Flow Pulse */}
+      <motion.div id="overview" className="scroll-mt-24 space-y-6" variants={itemVariants}>
+        <FinancialHealthCard
+          refreshKey={cashflowSummary}
+          onOpenFinny={openGlobalAIChat}
+          onOpenBalance={() => openGlobalIncome('balance')}
+          onOpenRecurring={openSubscriptions}
+          onOpenExpense={() => {
+            setPrefillExpense(null);
+            setIsExpenseModalOpen(true);
+          }}
+          hasExpenses={Boolean((summary?.total_spent_overall || 0) > 0)}
+          hasRecurring={Boolean((recurringRules?.length || 0) > 0)}
+        />
 
-      {/* Live Cash-Flow Pulse (Inflows, Net Cash Flow, Runway, Upcoming Obligations) */}
-      <motion.div variants={itemVariants}>
         <CashflowPulseCard
           cashflowSummary={cashflowSummary}
-          isLoading={isLoadingCashflow}
+          isLoading={isLoadingCashflow && !isDemoMode}
           onOpenIncomeModal={() => openGlobalIncome('income')}
           onOpenBalanceModal={() => openGlobalIncome('balance')}
           onOpenRecurring={openSubscriptions}
         />
-      </motion.div>
 
-      {/* AI Quick Input Bar */}
-      <motion.div variants={itemVariants}>
         <AIQuickInput
           onExpenseCreated={fetchOverview}
           onOpenEditModal={(prefill) => {
@@ -236,12 +330,34 @@ export const DashboardPage = () => {
         />
       </motion.div>
 
-      {/* 30-Day Cash-Flow Projection & Cash-Crunch Radar */}
-      <motion.div variants={itemVariants}>
+      {/* TIER 2 — WHAT'S COMING: 30-Day Cash-Flow Timeline & Cash-Crunch Radar */}
+      <motion.div variants={itemVariants} className="space-y-4">
         <CashflowProjectionChart onOpenRecurring={openSubscriptions} />
       </motion.div>
 
-      <div id="plan-ahead" className="scroll-mt-24 pt-3"><h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Plan ahead</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Explore changes to your spending and income before making a decision.</p></div>
+      {/* TIER 3 — WHAT TO DO / PLAN AHEAD */}
+      <div id="plan-ahead" className="scroll-mt-24 pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D96B27] dark:text-[#FA7F35]">
+            Scenario Copilot
+          </p>
+          <h2 className="text-xl sm:text-2xl font-semibold text-[#14191F] dark:text-[#F3F0EA] font-editorial">
+            Plan ahead before spending
+          </h2>
+          <p className="text-xs sm:text-sm text-[#524C42] dark:text-[#A0998C] mt-0.5">
+            Test big purchases, income delays, and recovery cuts against your 30-day cash buffer.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={openGlobalAffordability}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D96B27] dark:text-[#FA7F35] hover:underline self-start sm:self-auto cursor-pointer"
+        >
+          <span>Open Quick Affordability Check</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
 
       <motion.div id="decision-simulator" className="scroll-mt-24" variants={itemVariants}>
         <DecisionSimulator />
@@ -251,78 +367,65 @@ export const DashboardPage = () => {
         <IncomeResilience onOpenRecurring={openSubscriptions} />
       </motion.div>
 
-      {/* Smart Financial Tools Quick Ribbon ("Hatke" Suite) */}
+      {/* Money Tools Ribbon */}
       <motion.div variants={itemVariants} className="flex items-center gap-2.5 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 hidden md:inline">
-          Smart Tools:
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C8476] shrink-0 hidden md:inline">
+          Money tools:
         </span>
 
-        <button
-          type="button"
-          onClick={openBillSplitter}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs group active:scale-95"
-        >
-          <Users className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-          <span>Bill & Group Splitter</span>
-
-        </button>
-
-        <button
-          type="button"
-          onClick={openSubscriptions}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs group active:scale-95"
-        >
-          <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-          <span>Subscriptions Radar</span>
-
-        </button>
-
-        <button
-          type="button"
-          onClick={openTimeMachine}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs group active:scale-95"
-        >
-          <Hourglass className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-          <span>Wealth Time Machine</span>
-
-        </button>
-
-        <button
-          type="button"
-          onClick={openCommandPalette}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition-all shrink-0 cursor-pointer shadow-2xs active:scale-95"
-        >
-          <Command className="w-3.5 h-3.5 text-slate-500" />
-          <span>Spotlight (Ctrl+K)</span>
-        </button>
+        {[
+          { label: 'Bill & Group Splitter', icon: Users, onClick: openBillSplitter },
+          { label: 'Subscriptions Radar', icon: Calendar, onClick: openSubscriptions },
+          { label: 'Wealth Time Machine', icon: Hourglass, onClick: openTimeMachine },
+          { label: 'Spotlight (Ctrl+K)', icon: Command, onClick: openCommandPalette },
+        ].map((tool) => {
+          const Icon = tool.icon;
+          return (
+            <button
+              key={tool.label}
+              type="button"
+              onClick={tool.onClick}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#FFFDF9] hover:bg-[#EDE8DD] dark:bg-[#151A22] dark:hover:bg-[#1E2530] border border-[#DDD6C7] dark:border-[#242B36] text-[#14191F] dark:text-[#F3F0EA] text-xs font-semibold transition-colors shrink-0 cursor-pointer min-h-[38px]"
+            >
+              <Icon className="w-3.5 h-3.5 text-[#D96B27]" />
+              <span>{tool.label}</span>
+            </button>
+          );
+        })}
       </motion.div>
 
-      <div id="spending" className="scroll-mt-24 pt-3 flex items-start justify-between gap-3 flex-wrap"><div><h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Spending &amp; budgets</h2><p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Review spending, budget goals and recent activity.</p></div><Button onClick={() => setIsBudgetModalOpen(true)} icon={Target} variant="secondary" size="md">Set Budget</Button></div>
+      {/* SPENDING & BUDGETS SECTION */}
+      <div id="spending" className="scroll-mt-24 pt-2 flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D96B27] dark:text-[#FA7F35]">
+            Outflow Telemetry
+          </p>
+          <h2 className="text-xl sm:text-2xl font-semibold text-[#14191F] dark:text-[#F3F0EA] font-editorial">
+            Spending &amp; budgets
+          </h2>
+          <p className="text-xs sm:text-sm text-[#524C42] dark:text-[#A0998C] mt-0.5">
+            Track category allocation, monthly limits, and recent transactions.
+          </p>
+        </div>
+        <Button onClick={() => setIsBudgetModalOpen(true)} icon={Target} variant="secondary" size="md">
+          Set Budget
+        </Button>
+      </div>
 
-      {/* Overspending Alert Banner */}
       <motion.div variants={itemVariants}>
         <OverspendingBanner onManageBudgets={() => setIsBudgetModalOpen(true)} />
       </motion.div>
 
-      {/* Financial Mood & Sentiment Mascot Avatar */}
-      <motion.div variants={itemVariants}>
-        <FinancialMoodAvatar
-          summary={summary}
-          onOpenBudgetModal={() => setIsBudgetModalOpen(true)}
-        />
-      </motion.div>
-
-      {/* Error state alert */}
-      {error && (
-        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 text-sm flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 shrink-0 text-rose-600 dark:text-rose-400" />
+      {error && !isDemoMode && (
+        <div className="p-4 rounded-2xl bg-[#D9383A]/10 border border-[#D9383A]/30 text-[#D9383A] dark:text-[#FB7185] text-sm flex items-center gap-3">
+          <AlertTriangle className="w-5 h-5 shrink-0" />
           <p>{error}</p>
         </div>
       )}
 
-      {/* 3D Bento Grid: Interactive FinTrack Metal Card + 3D Parallax Metric Cards */}
-      {isLoadingSummary ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      {/* Asymmetric Cockpit Bento: Card + Confident Metric Strip */}
+      {isLoadingSummary && !isDemoMode ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <CardSkeleton />
           <CardSkeleton />
           <CardSkeleton />
@@ -330,243 +433,166 @@ export const DashboardPage = () => {
         </div>
       ) : (
         <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          {/* 3D Holographic Metal Card (lg:col-span-5 xl:col-span-4) */}
           <div className="lg:col-span-5 xl:col-span-4 flex justify-center lg:justify-start">
             <FinTrackCard3D
               currentMonthSpent={summary?.total_spent_current_month || 0}
-              budgetStatus={status?.overall || summary?.overall_budget_status}
+              budgetStatus={activeBudgetOverall}
               className="w-full"
             />
           </div>
 
-          {/* 2x2 Bento Metric Cards (lg:col-span-7 xl:col-span-8) */}
-          <div className="lg:col-span-7 xl:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-            {/* Card 1: Total Spend Current Month */}
-            <SpotlightCard enableTilt={false}
-              spotlightColor="rgba(55, 124, 184, 0.16)"
-              darkSpotlightColor="rgba(55, 124, 184, 0.25)"
-              className="p-4 sm:p-5 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between translate-z-20">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    This Month
-                  </span>
-                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center translate-z-40 shadow-xs">
-                    <Wallet className="w-4 h-4" />
-                  </div>
-                </div>
-                <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white font-['Outfit'] translate-z-40 drop-shadow-xs">
-                  <AnimatedCounter
-                    value={summary?.total_spent_current_month || 0}
-                    prefix="₹"
-                  />
-                </p>
+          <div className="lg:col-span-7 xl:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="rounded-3xl p-5 bg-[#FFFDF9] dark:bg-[#151A22] border border-[#DDD6C7] dark:border-[#242B36] flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6458] dark:text-[#A0998C]">
+                  This Month
+                </span>
+                <Wallet className="w-4 h-4 text-[#D96B27]" />
               </div>
-              <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between translate-z-20">
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Avg {formatCurrency(summary?.average_daily_spend)}/day
-                </p>
-              </div>
-            </SpotlightCard>
+              <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#14191F] dark:text-[#F3F0EA] money-num">
+                <AnimatedCounter value={summary?.total_spent_current_month || 0} prefix="₹" />
+              </p>
+              <p className="mt-3 pt-2.5 border-t border-[#EDE8DD] dark:border-[#242B36] text-xs text-[#6B6458] dark:text-[#A0998C] money-num">
+                Avg {formatCurrency(summary?.average_daily_spend)}/day
+              </p>
+            </div>
 
-            {/* Card 2: Overall Lifetime Spend */}
-            <SpotlightCard enableTilt={false}
-              spotlightColor="rgba(128, 149, 173, 0.06)"
-              darkSpotlightColor="rgba(128, 149, 173, 0.08)"
-              className="p-4 sm:p-5 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between translate-z-20">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Total Lifetime
-                  </span>
-                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center translate-z-40 shadow-xs">
-                    <TrendingUp className="w-4 h-4" />
-                  </div>
-                </div>
-                <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white font-['Outfit'] translate-z-40 drop-shadow-xs">
-                  <AnimatedCounter
-                    value={summary?.total_spent_overall || 0}
-                    prefix="₹"
-                  />
-                </p>
+            <div className="rounded-3xl p-5 bg-[#FFFDF9] dark:bg-[#151A22] border border-[#DDD6C7] dark:border-[#242B36] flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6458] dark:text-[#A0998C]">
+                  Total Lifetime
+                </span>
+                <TrendingUp className="w-4 h-4 text-[#15803D] dark:text-[#34D399]" />
               </div>
-              <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between translate-z-20">
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">All transactions</p>
-              </div>
-            </SpotlightCard>
+              <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#14191F] dark:text-[#F3F0EA] money-num">
+                <AnimatedCounter value={summary?.total_spent_overall || 0} prefix="₹" />
+              </p>
+              <p className="mt-3 pt-2.5 border-t border-[#EDE8DD] dark:border-[#242B36] text-xs text-[#6B6458] dark:text-[#A0998C]">
+                All recorded transactions
+              </p>
+            </div>
 
-            {/* Card 3: Budget Goal Status */}
             {(() => {
-              const liveOverall = status ? status.overall : summary?.overall_budget_status;
-              const isOver = liveOverall && Number(liveOverall.remaining_amount) < 0;
-              const isNear = liveOverall && liveOverall.status === 'near_limit';
-
+              const isOver = activeBudgetOverall && Number(activeBudgetOverall.remaining_amount) < 0;
               return (
-                <SpotlightCard enableTilt={false}
-                  spotlightColor={isOver ? 'rgba(244, 63, 94, 0.18)' : 'rgba(55, 124, 184, 0.18)'}
-                  darkSpotlightColor={isOver ? 'rgba(244, 63, 94, 0.25)' : 'rgba(55, 124, 184, 0.25)'}
+                <button
+                  type="button"
                   onClick={() => setIsBudgetModalOpen(true)}
-                  className="p-4 sm:p-5 flex flex-col justify-between cursor-pointer group"
-                  title="Click to manage budget goals"
+                  className="text-left rounded-3xl p-5 bg-[#FFFDF9] dark:bg-[#151A22] border border-[#DDD6C7] dark:border-[#242B36] hover:border-[#D96B27] transition-colors flex flex-col justify-between cursor-pointer"
                 >
-                  <div>
-                    <div className="flex items-center justify-between translate-z-20">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                        Remaining Budget
-                      </span>
-                      <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center translate-z-40 shadow-xs ${
-                          isOver
-                            ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'
-                            : isNear
-                            ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                        }`}
-                      >
-                        <Target className="w-4 h-4" />
-                      </div>
-                    </div>
-                    <p
-                      className={`mt-2 text-2xl font-bold font-['Outfit'] translate-z-40 drop-shadow-xs ${
-                        isOver ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'
-                      }`}
-                    >
-                      {liveOverall ? (
-                        <AnimatedCounter
-                          value={Number(liveOverall.remaining_amount)}
-                          prefix="₹"
-                        />
-                      ) : (
-                        'No Goal Set'
-                      )}
-                    </p>
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6458] dark:text-[#A0998C]">
+                      Remaining Budget
+                    </span>
+                    <Target className={`w-4 h-4 ${isOver ? 'text-[#D9383A]' : 'text-[#15803D] dark:text-[#34D399]'}`} />
                   </div>
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between translate-z-20">
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                      {liveOverall
-                        ? `${liveOverall.percentage_used}% used`
-                        : 'Click to set goal →'}
-                    </p>
-                  </div>
-                </SpotlightCard>
+                  <p
+                    className={`mt-2 text-2xl sm:text-3xl font-bold money-num ${
+                      isOver ? 'text-[#D9383A] dark:text-[#FB7185]' : 'text-[#14191F] dark:text-[#F3F0EA]'
+                    }`}
+                  >
+                    {activeBudgetOverall ? (
+                      <AnimatedCounter value={Number(activeBudgetOverall.remaining_amount)} prefix="₹" />
+                    ) : (
+                      'No Goal Set'
+                    )}
+                  </p>
+                  <p className="mt-3 pt-2.5 border-t border-[#EDE8DD] dark:border-[#242B36] text-xs text-[#6B6458] dark:text-[#A0998C] w-full money-num">
+                    {activeBudgetOverall ? `${activeBudgetOverall.percentage_used}% used` : 'Click to set goal →'}
+                  </p>
+                </button>
               );
             })()}
 
-            {/* Card 4: Weekly Pace */}
-            <SpotlightCard enableTilt={false}
-              spotlightColor="rgba(128, 149, 173, 0.06)"
-              darkSpotlightColor="rgba(128, 149, 173, 0.08)"
-              className="p-4 sm:p-5 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between translate-z-20">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Weekly Pace
-                  </span>
-                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center translate-z-40 shadow-xs">
-                    <CreditCard className="w-4 h-4" />
-                  </div>
-                </div>
-                <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white font-['Outfit'] translate-z-40 drop-shadow-xs">
-                  <AnimatedCounter
-                    value={summary?.average_weekly_spend || 0}
-                    prefix="₹"
-                  />
-                </p>
+            <div className="rounded-3xl p-5 bg-[#FFFDF9] dark:bg-[#151A22] border border-[#DDD6C7] dark:border-[#242B36] flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6458] dark:text-[#A0998C]">
+                  Weekly Pace
+                </span>
+                <CreditCard className="w-4 h-4 text-[#D96B27]" />
               </div>
-              <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between translate-z-20">
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">7-day run rate</p>
-              </div>
-            </SpotlightCard>
+              <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#14191F] dark:text-[#F3F0EA] money-num">
+                <AnimatedCounter value={summary?.average_weekly_spend || 0} prefix="₹" />
+              </p>
+              <p className="mt-3 pt-2.5 border-t border-[#EDE8DD] dark:border-[#242B36] text-xs text-[#6B6458] dark:text-[#A0998C]">
+                7-day run rate
+              </p>
+            </div>
           </div>
         </motion.div>
       )}
 
-      {/* Month-over-Month Comparison Widget (FR-23) */}
       <motion.div variants={itemVariants}>
-        <MonthCompareWidget compareData={compareData} isLoading={isLoadingCompare} />
+        <MonthCompareWidget compareData={compareData} isLoading={isLoadingCompare && !isDemoMode} />
       </motion.div>
 
-      {/* AI Spending Forecast & Anomaly Detection */}
-      <motion.div variants={itemVariants} id="ai-forecast" className="scroll-mt-20">
+      <motion.div variants={itemVariants} id="ai-forecast" className="scroll-mt-24">
         <AIForecastCard onRefreshOverview={fetchOverview} />
       </motion.div>
 
-      {/* Visual Charts Grid (FR-19, FR-20, FR-22) */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Spending Trends: Bar/Area Chart with Granularity (7 cols) */}
         <div className="lg:col-span-7">
           <SpendingTrendChart
             data={trendData}
             granularity={granularity}
             onGranularityChange={handleGranularityChange}
-            isLoading={isLoadingTrend}
+            isLoading={isLoadingTrend && !isDemoMode}
           />
         </div>
-
-        {/* Category Breakdown: Interactive Donut Chart (5 cols) */}
         <div className="lg:col-span-5">
           <CategoryPieChart
             data={categoryChartData}
-            isLoading={isLoadingCategoryChart}
+            isLoading={isLoadingCategoryChart && !isDemoMode}
           />
         </div>
       </motion.div>
 
-      {/* Interactive Budget Tracker */}
       <motion.div variants={itemVariants}>
         <BudgetTracker />
       </motion.div>
 
-      {/* Deep-Dive Grid: Ranked Top Categories & Recent Transactions (FR-18, FR-24) */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top Categories Ranked List */}
         <TopCategoriesList
           categories={summary?.top_categories || []}
-          isLoading={isLoadingSummary}
+          isLoading={isLoadingSummary && !isDemoMode}
         />
 
-        {/* Recent Transactions List */}
-        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+        <div className="bg-[#FFFDF9] dark:bg-[#151A22] rounded-3xl p-5 sm:p-6 border border-[#DDD6C7] dark:border-[#242B36] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white font-['Outfit']">
+                <h3 className="text-base font-bold text-[#14191F] dark:text-[#F3F0EA]">
                   Recent Transactions
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  Latest activity logged
+                <p className="text-xs text-[#6B6458] dark:text-[#A0998C] font-medium">
+                  Latest outflow activity
                 </p>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/expenses')}
-              >
+              <Button variant="ghost" size="sm" onClick={() => navigate('/expenses')}>
                 View All
               </Button>
             </div>
 
             {summary && summary.recent_expenses.length > 0 ? (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="divide-y divide-[#EDE8DD] dark:divide-[#242B36]">
                 {summary.recent_expenses.map((exp) => (
-                  <div key={exp.id} className="py-3 flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{exp.title}</p>
-                      <p className="text-xs text-slate-400 dark:text-slate-500">
-                        {exp.category_name} • {exp.expense_date}
+                  <div key={exp.id} className="py-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#14191F] dark:text-[#F3F0EA] truncate">
+                        {exp.title}
+                      </p>
+                      <p className="text-xs text-[#6B6458] dark:text-[#A0998C]">
+                        {exp.category_name} · {exp.expense_date}
                       </p>
                     </div>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white font-['Outfit']">
+                    <span className="text-sm font-bold text-[#14191F] dark:text-[#F3F0EA] money-num shrink-0">
                       {formatCurrency(exp.amount)}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs">
+              <div className="py-8 text-center text-[#8C8476] text-xs">
                 No recent transactions found.
               </div>
             )}
@@ -574,21 +600,18 @@ export const DashboardPage = () => {
         </div>
       </motion.div>
 
-      {/* Budget Modal */}
       <BudgetModal
         isOpen={isBudgetModalOpen}
         onClose={() => setIsBudgetModalOpen(false)}
         onBudgetChange={fetchOverview}
       />
 
-      {/* AI Receipt Scanner Modal */}
       <ReceiptScannerModal
         isOpen={isReceiptScannerOpen}
         onClose={() => setIsReceiptScannerOpen(false)}
         onExpenseCreated={fetchOverview}
       />
 
-      {/* Expense Modal (for full edit or manual add) */}
       <ExpenseModal
         isOpen={isExpenseModalOpen}
         onClose={() => {

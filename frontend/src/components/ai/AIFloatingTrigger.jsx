@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { Compass } from 'lucide-react';
 import { useUIStore } from '../../store/useUIStore';
 
 export const AIFloatingTrigger = () => {
@@ -8,29 +8,20 @@ export const AIFloatingTrigger = () => {
   if (isGlobalAIChatOpen) return null;
 
   return (
-    <div className="fixed bottom-20 right-3.5 sm:bottom-20 sm:right-5 lg:bottom-6 lg:right-6 z-30 group">
-
-
-      {/* Main Trigger Button */}
+    <div className="fixed bottom-20 right-3.5 sm:bottom-20 sm:right-5 lg:bottom-6 lg:right-6 z-30">
       <button
         onClick={openGlobalAIChat}
         type="button"
-        aria-label="Open AI Financial Advisor"
-        className="relative flex items-center gap-2 sm:gap-2.5 px-3.5 py-2.5 sm:px-4.5 sm:py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shadow-md transition-colors duration-200 border border-emerald-800 cursor-pointer overflow-hidden"
+        aria-label="Open AI Financial Copilot"
+        className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#14191F] hover:bg-[#1E2530] dark:bg-[#F3F0EA] dark:hover:bg-[#FFFDF9] text-[#FFFDF9] dark:text-[#0E1116] font-semibold border border-[#242B36] dark:border-[#DDD6C7] transition-all cursor-pointer min-h-[44px]"
       >
-
-
-        <div className="relative flex items-center justify-center">
-          <div className="w-6 h-6 rounded-full bg-emerald-800 flex items-center justify-center shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-white" />
-          </div>
-        </div>
-
-        <span className="text-xs sm:text-sm tracking-wide font-bold font-['Outfit'] text-white">
-          <span className="inline sm:hidden">Ask AI</span>
-          <span className="hidden sm:inline">Ask AI Advisor</span>
+        <span className="w-6 h-6 rounded-full bg-[#D96B27] text-white flex items-center justify-center shrink-0">
+          <Compass className="w-3.5 h-3.5" />
         </span>
-
+        <span className="text-xs sm:text-sm font-semibold tracking-tight">
+          <span className="inline sm:hidden">Copilot</span>
+          <span className="hidden sm:inline">Ask Copilot</span>
+        </span>
       </button>
     </div>
   );

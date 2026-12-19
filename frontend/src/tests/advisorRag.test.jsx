@@ -13,6 +13,7 @@ vi.mock('recharts', async () => ({ ...await vi.importActual('recharts'), Respons
 
 const saved = [{ id: 'turn', question: 'Remember my bicycle goal', response: {
   reply: 'Your bicycle goal is saved [1]', generation_mode: 'ai', suggested_actions: [],
+  referenced_metrics: { total_spent_current_month: 1234 },
   sources: [{ id: 'memory:1', title: 'Earlier goal', excerpt: 'Saving for a bicycle' }],
 } }];
 
@@ -30,6 +31,8 @@ describe('Advisor RAG memory', () => {
     expect(await screen.findByText('Your bicycle goal is saved [1]')).toBeInTheDocument();
     expect(screen.getByText('Sources (1)')).toBeInTheDocument();
     expect(screen.getByText('Saving for a bicycle')).toBeInTheDocument();
+    expect(screen.getByText('Month Outflow Grounded')).toBeInTheDocument();
+    expect(screen.getByText('₹1,234.00')).toBeInTheDocument();
   });
 
   it('clears persisted memory after confirmation', async () => {

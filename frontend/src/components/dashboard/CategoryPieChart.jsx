@@ -1,86 +1,82 @@
 import React, { useState } from 'react';
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
-import { PieChart as PieIcon } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import EmptyState from '../common/EmptyState';
 import { useNavigate } from 'react-router-dom';
 
-const PALETTE = [
-  '#377cb8', // Blue
-  '#83b7e5', // Blue
-  '#2b6099', // Deep blue
-  '#b9d9f5', // Powder blue
-  '#5c93c3', // Mid blue
-  '#9ac7e9', // Sky blue
-  '#426a8f', // Steel blue
-  '#596e85', // Slate
+// Editorial warm & grounded categorical palette (no neon/purple-blue clichés)
+const SEGMENT_STYLES = [
+  { bg: 'bg-[#D96B27]', bar: 'bg-[#D96B27]' },
+  { bg: 'bg-[#15803D]', bar: 'bg-[#15803D]' },
+  { bg: 'bg-[#14191F] dark:bg-[#DDD5C4]', bar: 'bg-[#14191F] dark:bg-[#DDD5C4]' },
+  { bg: 'bg-[#B45309]', bar: 'bg-[#B45309]' },
+  { bg: 'bg-[#2E6F6D]', bar: 'bg-[#2E6F6D]' },
+  { bg: 'bg-[#D9383A]', bar: 'bg-[#D9383A]' },
+  { bg: 'bg-[#6B6458]', bar: 'bg-[#6B6458]' },
+  { bg: 'bg-[#8C8476]', bar: 'bg-[#8C8476]' },
 ];
 
-const BG_CLASSES = [
-  'bg-emerald-500',
-  'bg-[#83b7e5]',
-  'bg-[#2b6099]',
-  'bg-[#b9d9f5]',
-  'bg-[#5c93c3]',
-  'bg-[#9ac7e9]',
-  'bg-[#426a8f]',
-  'bg-slate-500',
+const WIDTH_SCALE_CLASSES = [
+  'w-[8%]', 'w-[12%]', 'w-[18%]', 'w-[24%]', 'w-[30%]',
+  'w-[38%]', 'w-[46%]', 'w-[54%]', 'w-[62%]', 'w-[70%]',
+  'w-[78%]', 'w-[86%]', 'w-[94%]', 'w-full',
 ];
 
-const CustomTooltip = ({ active, payload }) => {
-  if (active && payload && payload.length) {
-    const data = payload[0].payload;
-    const formatted = '₹' + Number(data.amount || 0).toLocaleString('en-IN', {
+const pickWidthClass = (pct) => {
+  const clamped = Math.max(4, Math.min(100, Number(pct || 0)));
+  const idx = Math.min(WIDTH_SCALE_CLASSES.length - 1, Math.floor((clamped / 100) * (WIDTH_SCALE_CLASSES.length - 1)));
+  return WIDTH_SCALE_CLASSES[idx];
+};
+
+/**
+ * Custom editorial Stacked Allocation + Ranked Proportional Category Visual
+ * (replaces generic pie chart with high-clarity financial cockpit composition).
+ */
+export const CategoryPieChart = ({ data = [], isLoading = false }) => {
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const navigate = useNavigate();
+
+  const chartData = (data || [])
+    .map((item) => ({
+      ...item,
+      amount: Number(item.amount || 0),
+      percentage: Number(item.percentage || 0),
+    }))
+    .sort((a, b) => b.amount - a.amount);
+
+  const totalAmount = chartData.reduce((acc, curr) => acc + curr.amount, 0);
+  const formattedTotal =
+    '₹' +
+    totalAmount.toLocaleString('en-IN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
-    return (
-      <div className="bg-slate-900 text-white px-3 py-2 rounded-xl shadow-lg border border-slate-800 text-xs space-y-0.5">
-        <p className="font-bold text-slate-200">{data.category_name}</p>
-        <p className="text-emerald-400 font-semibold">{formatted}</p>
-        <p className="text-slate-400">{data.percentage}% of total</p>
-      </div>
-    );
-  }
-  return null;
-};
-
-export const CategoryPieChart = ({ data = [], isLoading = false }) => {
-  const [chartType, setChartType] = useState('pie'); // 'pie' or 'donut'
-  const navigate = useNavigate();
-
-  // Normalize data ensuring amount and percentage are valid numbers (prevents Recharts NaN angles)
-  const chartData = (data || []).map((item) => ({
-    ...item,
-    amount: Number(item.amount || 0),
-    percentage: Number(item.percentage || 0),
-  }));
-
-  const totalAmount = chartData.reduce((acc, curr) => acc + curr.amount, 0);
-  const formattedTotal = '₹' + totalAmount.toLocaleString('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm animate-pulse h-80 flex items-center justify-center">
-        <div className="w-40 h-40 rounded-full border-4 border-slate-100 dark:border-slate-800 border-t-emerald-500 animate-spin" />
+      <div className="bg-[#FFFDF9] dark:bg-[#151A22] rounded-3xl p-6 border border-[#DDD6C7] dark:border-[#242B36] animate-pulse space-y-4">
+        <div className="h-5 w-44 bg-[#EDE8DD] dark:bg-[#242B36] rounded" />
+        <div className="h-10 w-full bg-[#EDE8DD] dark:bg-[#242B36] rounded-xl" />
+        <div className="space-y-3 pt-2">
+          <div className="h-8 w-full bg-[#F6F3EC] dark:bg-[#1E2530] rounded-lg" />
+          <div className="h-8 w-5/6 bg-[#F6F3EC] dark:bg-[#1E2530] rounded-lg" />
+          <div className="h-8 w-2/3 bg-[#F6F3EC] dark:bg-[#1E2530] rounded-lg" />
+        </div>
       </div>
     );
   }
 
   if (!chartData || chartData.length === 0 || totalAmount === 0) {
     return (
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div className="bg-[#FFFDF9] dark:bg-[#151A22] rounded-3xl p-6 border border-[#DDD6C7] dark:border-[#242B36]">
         <div className="flex items-center gap-2 mb-4">
-          <PieIcon className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="text-base font-bold text-slate-900 dark:text-white font-['Outfit']">
+          <BarChart3 className="w-5 h-5 text-[#D96B27]" />
+          <h3 className="text-base font-bold text-[#14191F] dark:text-[#F3F0EA]">
             Spending by Category
           </h3>
         </div>
         <EmptyState
           title="No category spending yet"
-          description="Log your expenses to see a dynamic visual breakdown across categories."
+          description="Log your expenses to see a clear proportional breakdown across categories."
           actionLabel="Log an Expense"
           onAction={() => navigate('/expenses')}
         />
@@ -88,106 +84,112 @@ export const CategoryPieChart = ({ data = [], isLoading = false }) => {
     );
   }
 
+  // Relative width for ranked rows vs top category
+  const maxAmount = Math.max(...chartData.map((d) => d.amount), 1);
+
+  // Compute grid spans for custom stacked mosaic (12 columns)
+  const topSegments = chartData.slice(0, 6);
+
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between overflow-hidden">
+    <div className="bg-[#FFFDF9] dark:bg-[#151A22] rounded-3xl p-5 sm:p-6 border border-[#DDD6C7] dark:border-[#242B36] flex flex-col justify-between gap-5">
       <div>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2">
-            <PieIcon className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white font-['Outfit']">
-                Spending by Category
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-[#D96B27] shrink-0" />
+              <h3 className="text-base font-bold text-[#14191F] dark:text-[#F3F0EA]">
+                Spending Allocation
               </h3>
             </div>
+            <p className="text-xs text-[#6B6458] dark:text-[#A0998C] mt-0.5">
+              Proportional share by spend
+            </p>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* View Mode Toggle: Pie vs Donut */}
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setChartType('pie')}
-                className={`px-2.5 py-1 rounded-md transition-colors min-h-[32px] ${
-                  chartType === 'pie'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Pie
-              </button>
-              <button
-                type="button"
-                onClick={() => setChartType('donut')}
-                className={`px-2.5 py-1 rounded-md transition-colors min-h-[32px] ${
-                  chartType === 'donut'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Donut
-              </button>
-            </div>
-            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100/60 dark:border-emerald-800/60 px-2.5 py-1 rounded-lg">
+
+          <div className="text-right">
+            <span className="text-lg font-bold text-[#14191F] dark:text-[#F3F0EA] money-num">
               {formattedTotal}
             </span>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+            <p className="text-[10px] uppercase tracking-wider text-[#8C8476] font-semibold">
               {chartData.length} Categories
-            </span>
+            </p>
           </div>
         </div>
 
-        {/* Interactive Pie / Donut Chart */}
-        <div className="relative h-60 sm:h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Tooltip content={<CustomTooltip />} />
-              <Pie
-                data={chartData}
-                dataKey="amount"
-                nameKey="category_name"
-                cx="50%"
-                cy="50%"
-                innerRadius={chartType === 'donut' ? 56 : 0}
-                outerRadius={84}
-                paddingAngle={chartType === 'donut' ? 3 : 1}
-                stroke="#ffffff"
-                strokeWidth={2}
+        {/* Custom Stacked Proportional Composition Strip */}
+        <div className="p-2 rounded-2xl bg-[#F6F3EC] dark:bg-[#0E1116] border border-[#DDD6C7] dark:border-[#242B36]">
+          <div className="flex items-center gap-1 h-9 rounded-xl overflow-hidden">
+            {topSegments.map((seg, idx) => {
+              const colorSet = SEGMENT_STYLES[idx % SEGMENT_STYLES.length];
+              const isSelected = selectedIndex === idx;
+              return (
+                <button
+                  key={seg.category_name}
+                  type="button"
+                  onClick={() => setSelectedIndex(isSelected ? null : idx)}
+                  title={`${seg.category_name}: ₹${seg.amount.toLocaleString('en-IN')} (${seg.percentage}%)`}
+                  className={`h-full transition-all flex-1 min-w-[20px] ${colorSet.bg} ${
+                    selectedIndex !== null && !isSelected ? 'opacity-40' : 'opacity-100'
+                  } relative group cursor-pointer`}
+                >
+                  <span className="sr-only">
+                    {seg.category_name} {seg.percentage}%
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Ranked Proportional Bars */}
+        <div className="mt-4 space-y-2.5">
+          {chartData.slice(0, 6).map((item, idx) => {
+            const colorSet = SEGMENT_STYLES[idx % SEGMENT_STYLES.length];
+            const relativePct = (item.amount / maxAmount) * 100;
+            const widthClass = pickWidthClass(relativePct);
+            const isDimmed = selectedIndex !== null && selectedIndex !== idx;
+
+            return (
+              <div
+                key={item.category_name}
+                onMouseEnter={() => setSelectedIndex(idx)}
+                onMouseLeave={() => setSelectedIndex(null)}
+                className={`p-2.5 rounded-xl border transition-all cursor-default ${
+                  selectedIndex === idx
+                    ? 'border-[#D96B27] bg-[#F6F3EC] dark:bg-[#0E1116]'
+                    : 'border-transparent hover:border-[#DDD6C7] dark:hover:border-[#242B36]'
+                } ${isDimmed ? 'opacity-50' : 'opacity-100'}`}
               >
-                {chartData.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={PALETTE[index % PALETTE.length]}
-                  />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-
-          {/* Center stats (when in donut mode) */}
-          {chartType === 'donut' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Total Spent
-              </span>
-              <span className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white font-['Outfit']">
-                {formattedTotal}
-              </span>
-            </div>
-          )}
+                <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${colorSet.bg}`} />
+                    <span className="font-semibold text-[#14191F] dark:text-[#F3F0EA] truncate">
+                      {item.category_name}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5 shrink-0 money-num">
+                    <span className="text-[#6B6458] dark:text-[#A0998C] text-[11px]">
+                      {item.percentage}%
+                    </span>
+                    <span className="font-bold text-[#14191F] dark:text-[#F3F0EA]">
+                      ₹{item.amount.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-[#EDE8DD] dark:bg-[#242B36] overflow-hidden">
+                  <div className={`h-full rounded-full ${colorSet.bar} ${widthClass} transition-all duration-300`} />
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Categorized Legend with Swatches */}
-      <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-        {chartData.slice(0, 6).map((item, idx) => (
-          <div key={item.category_id || idx} className="flex items-center gap-2 truncate">
-            <span
-              className={`w-2.5 h-2.5 rounded-full shrink-0 ${BG_CLASSES[idx % BG_CLASSES.length]}`}
-            />
-            <span className="text-slate-600 dark:text-slate-300 truncate font-medium">{item.category_name}</span>
-            <span className="text-slate-400 dark:text-slate-500 font-semibold ml-auto shrink-0">{item.percentage}%</span>
-          </div>
-        ))}
-      </div>
+      {chartData.length > 6 && (
+        <p className="text-[11px] text-[#8C8476] pt-2 border-t border-[#EDE8DD] dark:border-[#242B36]">
+          +{chartData.length - 6} additional categories tracked in Expenses
+        </p>
+      )}
     </div>
   );
 };

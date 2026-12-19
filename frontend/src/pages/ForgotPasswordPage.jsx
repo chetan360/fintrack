@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Wallet, Mail, KeyRound, Loader2, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Mail, KeyRound, Loader2, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
+import BrandLogo from '../components/common/BrandLogo';
 import { useAuthStore } from '../store/useAuthStore';
 
 export const ForgotPasswordPage = () => {
@@ -28,25 +29,22 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Glow */}
-
-      {/* Header */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center z-10">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-700 shadow-sm  text-white mb-3">
-          <Wallet className="w-7 h-7" />
+    <div className="min-h-screen bg-[#F6F3EC] dark:bg-[#0E1116] flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden cockpit-paper-grain">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center z-10 flex flex-col items-center">
+        <div className="mb-4">
+          <BrandLogo size="lg" />
         </div>
-        <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight font-['Outfit']">
+        <h2 className="text-3xl font-semibold text-[#14191F] dark:text-[#F3F0EA] tracking-tight font-editorial">
           Reset Password
         </h2>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-2 text-sm text-[#524C42] dark:text-[#A0998C]">
           Enter your account email to receive password reset instructions
         </p>
       </div>
 
       {/* Card */}
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md z-10 px-4 sm:px-0">
-        <div className="bg-white dark:bg-slate-900  py-8 px-6 sm:px-10 shadow-sm rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div className="bg-[#FFFDF9] dark:bg-[#151A22] py-8 px-6 sm:px-10 rounded-3xl border border-[#DDD6C7] dark:border-[#242B36]">
           {errorMessage && (
             <div className="mb-5 flex items-start gap-3 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-400 text-xs">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />

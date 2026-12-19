@@ -1,23 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Menu,
-  Wallet,
   Download,
-  User,
   LogOut,
   KeyRound,
   Globe,
   ChevronDown,
-  Camera,
-  Sparkles,
   Sun,
   Moon,
   Search,
-  Command,
+  FlaskConical,
 } from 'lucide-react';
 import { useUIStore } from '../../store/useUIStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { ThemeToggle } from '../common/ThemeToggle';
+import BrandLogo from '../common/BrandLogo';
 import ChangePasswordModal from '../auth/ChangePasswordModal';
 import ActiveSessionsModal from '../auth/ActiveSessionsModal';
 
@@ -26,11 +23,11 @@ export const Navbar = () => {
     toggleSidebar,
     isInstallable,
     triggerPWAInstall,
-    openGlobalReceiptScanner,
-    openGlobalAIChat,
     openCommandPalette,
     theme,
     toggleTheme,
+    isDemoMode,
+    toggleDemoMode,
   } = useUIStore();
   const { user, logout } = useAuthStore();
   const isDark = theme === 'dark';
@@ -40,7 +37,6 @@ export const Navbar = () => {
   const [isSessionsModalOpen, setIsSessionsModalOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Close dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -67,125 +63,147 @@ export const Navbar = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-3.5 sm:px-8 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 pt-safe transition-colors duration-200">
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          {/* Hamburger Toggle (Mobile) */}
+      <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 sm:px-8 bg-[#FFFDF9]/90 dark:bg-[#151A22]/90 backdrop-blur-md border-b border-[#DDD6C7] dark:border-[#242B36] pt-safe transition-colors">
+        <div className="flex items-center gap-3">
           <button
             onClick={toggleSidebar}
-            className="p-2 -ml-1 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl lg:hidden focus:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center active:scale-95 transition-all"
+            className="p-2 -ml-1 text-[#524C42] dark:text-[#A0998C] hover:text-[#14191F] dark:hover:text-white hover:bg-[#EDE8DD] dark:hover:bg-[#1E2530] rounded-xl lg:hidden focus:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Toggle Navigation"
           >
             <Menu className="w-6 h-6" />
           </button>
 
-          {/* Mobile Brand Identity */}
-          <div className="flex items-center gap-2 lg:hidden">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500 flex items-center justify-center text-white shadow-xs">
-              <Wallet className="w-4 h-4" />
-            </div>
-            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white font-['Outfit']">
-              FinTrack
-            </span>
+          <div className="lg:hidden">
+            <BrandLogo size="sm" />
           </div>
 
-          <span className="text-sm font-medium text-slate-500 dark:text-slate-400 hidden lg:inline-block">
-            AI Financial Health & Cash-Flow Copilot
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6458] dark:text-[#A0998C] hidden lg:inline-block">
+            AI Financial Health &amp; Cash-Flow Copilot
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3.5">
-          {/* Spotlight Search Launcher (Ctrl+K) */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Active Demo Data Badge */}
+          {isDemoMode && (
+            <button
+              type="button"
+              onClick={toggleDemoMode}
+              title="Click to disable Demo data"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#D96B27]/15 border border-[#D96B27]/35 text-[#D96B27] dark:text-[#FA7F35] text-xs font-semibold cursor-pointer"
+            >
+              <FlaskConical className="w-3.5 h-3.5" />
+              <span>Demo data</span>
+            </button>
+          )}
+
+          {/* Primary Spotlight Search (Ctrl+K) */}
           <button
             type="button"
             onClick={openCommandPalette}
-            className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full sm:rounded-xl bg-slate-100/90 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200/70 dark:border-slate-700/70 text-slate-500 dark:text-slate-400 text-xs font-medium transition-all cursor-pointer group shadow-2xs"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F6F3EC] dark:bg-[#0E1116] hover:bg-[#EDE8DD] dark:hover:bg-[#1E2530] border border-[#DDD6C7] dark:border-[#242B36] text-[#524C42] dark:text-[#A0998C] text-xs font-medium transition-colors cursor-pointer min-h-[40px]"
             title="Open Command Palette (Ctrl+K / Cmd+K)"
           >
-            <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors" />
-            <span className="hidden md:inline">Quick actions & search</span>
-            <span className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10px] text-slate-500 dark:text-slate-400 font-semibold shadow-2xs">
+            <Search className="w-3.5 h-3.5 text-[#D96B27]" />
+            <span className="hidden md:inline">Quick jump</span>
+            <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-[#FFFDF9] dark:bg-[#151A22] border border-[#DDD6C7] dark:border-[#242B36] font-mono text-[10px] text-[#6B6458] dark:text-[#A0998C] font-semibold">
               Ctrl K
             </span>
           </button>
 
-          {/* Theme Toggle Button */}
           <ThemeToggle />
 
-          {/* PWA Install Button */}
           {isInstallable && (
             <button
               onClick={triggerPWAInstall}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs active:scale-95 transition-all min-h-[36px]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#D96B27] hover:bg-[#C25818] text-white text-xs font-semibold min-h-[40px]"
               title="Install FinTrack to Home Screen"
             >
               <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Install App</span>
+              <span className="hidden sm:inline">Install</span>
             </button>
           )}
 
-          {/* Live Currency Pill */}
-          <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium shrink-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-semibold">₹ INR</span>
+          {/* Currency Pill */}
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F6F3EC] dark:bg-[#0E1116] border border-[#DDD6C7] dark:border-[#242B36] text-[#14191F] dark:text-[#F3F0EA] text-xs font-semibold money-num">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-[#34D399]" />
+            <span>₹ INR</span>
           </div>
 
-          {/* User Profile Dropdown */}
+          {/* Profile Dropdown */}
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="flex items-center gap-2 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full sm:rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 transition-all focus:outline-none min-h-[40px]"
+              className="flex items-center gap-2 p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl hover:bg-[#EDE8DD] dark:hover:bg-[#1E2530] border border-[#DDD6C7] dark:border-[#242B36] transition-colors focus:outline-none min-h-[40px] cursor-pointer"
               aria-label="User profile menu"
             >
-              <div className="w-7 h-7 rounded-full bg-emerald-500 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+              <div className="w-7 h-7 rounded-lg bg-[#14191F] dark:bg-[#F3F0EA] text-[#FFFDF9] dark:text-[#0E1116] font-bold text-xs flex items-center justify-center">
                 {getInitials()}
               </div>
               <div className="text-left hidden md:block">
-                <p className="text-xs font-bold text-slate-800 dark:text-slate-200 leading-tight truncate max-w-[120px]">
+                <p className="text-xs font-bold text-[#14191F] dark:text-[#F3F0EA] leading-tight truncate max-w-[120px]">
                   {user?.full_name || 'Account'}
                 </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]">
+                <p className="text-[10px] text-[#6B6458] dark:text-[#A0998C] truncate max-w-[120px]">
                   {user?.email}
                 </p>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+              <ChevronDown className="w-3.5 h-3.5 text-[#8C8476] hidden sm:block" />
             </button>
 
-            {/* Dropdown Menu */}
             {isDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 py-2 z-50 animate-fade-in">
-                <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="absolute right-0 mt-2 w-60 bg-[#FFFDF9] dark:bg-[#151A22] rounded-2xl border border-[#DDD6C7] dark:border-[#242B36] py-2 z-50 shadow-lg animate-fade-in">
+                <div className="px-4 py-2.5 border-b border-[#EDE8DD] dark:border-[#242B36]">
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                    <p className="text-xs font-bold text-[#14191F] dark:text-[#F3F0EA] truncate">
                       {user?.full_name || 'FinTrack User'}
                     </p>
                     {user?.is_verified ? (
-                      <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
+                      <span className="text-[10px] font-semibold text-[#15803D] dark:text-[#34D399] bg-[#15803D]/10 px-1.5 py-0.5 rounded border border-[#15803D]/25">
                         Verified
                       </span>
                     ) : (
-                      <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 dark:bg-amber-950/50 px-1.5 py-0.5 rounded-md border border-amber-200 dark:border-amber-800">
+                      <span className="text-[10px] font-semibold text-[#D96B27] bg-[#D96B27]/10 px-1.5 py-0.5 rounded border border-[#D96B27]/25">
                         Unverified
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
+                  <p className="text-[11px] text-[#6B6458] dark:text-[#A0998C] truncate">{user?.email}</p>
                 </div>
 
                 <div className="py-1">
-                  {/* Theme Switcher Row */}
+                  {/* Client-side Demo Data Toggle */}
                   <button
-                    onClick={() => toggleTheme()}
-                    className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left"
+                    type="button"
+                    onClick={() => {
+                      toggleDemoMode();
+                      setIsDropdownOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-[#14191F] dark:text-[#F3F0EA] hover:bg-[#EDE8DD] dark:hover:bg-[#1E2530] transition-colors text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
-                      {isDark ? (
-                        <Sun className="w-4 h-4 text-amber-400" />
-                      ) : (
-                        <Moon className="w-4 h-4 text-slate-400" />
-                      )}
+                      <FlaskConical className="w-4 h-4 text-[#D96B27]" />
+                      <span>Demo data</span>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        isDemoMode
+                          ? 'bg-[#D96B27] text-white'
+                          : 'bg-[#F6F3EC] dark:bg-[#0E1116] text-[#8C8476] border border-[#DDD6C7] dark:border-[#242B36]'
+                      }`}
+                    >
+                      {isDemoMode ? 'On' : 'Off'}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={() => toggleTheme()}
+                    className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-[#524C42] dark:text-[#DDD5C4] hover:bg-[#EDE8DD] dark:hover:bg-[#1E2530] transition-colors text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      {isDark ? <Sun className="w-4 h-4 text-[#FA7F35]" /> : <Moon className="w-4 h-4 text-[#6B6458]" />}
                       <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
                     </div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400">
+                    <span className="text-[10px] uppercase font-bold text-[#8C8476]">
                       {isDark ? 'Dark' : 'Light'}
                     </span>
                   </button>
@@ -195,9 +213,9 @@ export const Navbar = () => {
                       setIsDropdownOpen(false);
                       setIsPasswordModalOpen(true);
                     }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left"
+                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#524C42] dark:text-[#DDD5C4] hover:bg-[#EDE8DD] dark:hover:bg-[#1E2530] transition-colors text-left cursor-pointer"
                   >
-                    <KeyRound className="w-4 h-4 text-slate-400" />
+                    <KeyRound className="w-4 h-4 text-[#8C8476]" />
                     <span>Change Password</span>
                   </button>
 
@@ -206,22 +224,22 @@ export const Navbar = () => {
                       setIsDropdownOpen(false);
                       setIsSessionsModalOpen(true);
                     }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-left"
+                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#524C42] dark:text-[#DDD5C4] hover:bg-[#EDE8DD] dark:hover:bg-[#1E2530] transition-colors text-left cursor-pointer"
                   >
-                    <Globe className="w-4 h-4 text-slate-400" />
+                    <Globe className="w-4 h-4 text-[#8C8476]" />
                     <span>Active Sessions</span>
                   </button>
                 </div>
 
-                <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
+                <div className="pt-1 border-t border-[#EDE8DD] dark:border-[#242B36]">
                   <button
                     onClick={() => {
                       setIsDropdownOpen(false);
                       logout();
                     }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors text-left"
+                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-[#D9383A] hover:bg-[#D9383A]/10 transition-colors text-left cursor-pointer"
                   >
-                    <LogOut className="w-4 h-4 text-red-500" />
+                    <LogOut className="w-4 h-4" />
                     <span>Sign Out</span>
                   </button>
                 </div>
@@ -231,7 +249,6 @@ export const Navbar = () => {
         </div>
       </header>
 
-      {/* Modals */}
       <ChangePasswordModal
         isOpen={isPasswordModalOpen}
         onClose={() => setIsPasswordModalOpen(false)}

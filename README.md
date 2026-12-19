@@ -234,9 +234,10 @@ Sign in, add financial records, and open **AI Advisor**:
 3. Expand **Sources** to inspect the recalled statement and SQL financial evidence.
 4. Ask, “How much did I spend last month?” to exercise SQL monthly totals.
 
-Starter categories are created during registration. The repository does not ship
-a general sample-transaction seeder or shared demo account. Financial records
-entered through the app are stored in PostgreSQL.
+Starter categories are created during registration. The dashboard also has a
+client-side demo dataset for presentations. Demo mode does not seed PostgreSQL;
+the advisor uses the authenticated account's database records. The repository
+does not ship a general sample-transaction seeder or shared demo account.
 
 ## Configuration
 

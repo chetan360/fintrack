@@ -48,17 +48,17 @@ export const Modal = ({
             exit={{ opacity: 0, scale: 0.94, y: 16, rotateX: 6 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
             style={{ transformStyle: 'preserve-3d' }}
-            className={`relative w-full ${maxWidth} bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden z-10 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[88vh] text-slate-900 dark:text-slate-100`}
+            className={`relative w-full ${maxWidth} bg-[#FFFDF9] dark:bg-[#151A22] rounded-2xl sm:rounded-3xl border border-[#DDD6C7] dark:border-[#242B36] overflow-hidden z-10 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[88vh] text-[#14191F] dark:text-[#F3F0EA]`}
           >
             {/* Header */}
-            <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
-              <h3 id="modal-title" className="text-base sm:text-lg font-semibold text-slate-800 dark:text-white font-['Outfit']">
+            <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#EDE8DD] dark:border-[#242B36] bg-[#FFFDF9] dark:bg-[#151A22]">
+              <h3 id="modal-title" className="text-base sm:text-lg font-semibold text-[#14191F] dark:text-[#F3F0EA] font-editorial">
                 {title}
               </h3>
               <button
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="p-2 -mr-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none min-w-[40px] min-h-[40px] flex items-center justify-center"
+                className="p-2 -mr-1 text-[#6B6458] hover:text-[#14191F] dark:text-[#A0998C] dark:hover:text-[#F3F0EA] rounded-xl hover:bg-[#EDE8DD] dark:hover:bg-[#1E2530] transition-colors focus:outline-none min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

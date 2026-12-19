@@ -40,11 +40,11 @@ export default function IncomeResilience({ onOpenRecurring }) {
   }
 
   const chart = result?.timeline.map(point => ({...point, planned: Number(point.planned), reliable: Number(point.reliable), cash_only: Number(point.cash_only)})) || [];
-  return <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-    <button type="button" onClick={toggleOpen} aria-expanded={open} className="w-full flex items-center gap-3 text-left p-4 sm:p-5">
-      <span className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 shrink-0"><ShieldCheck className="w-5 h-5" /></span>
-      <span className="flex-1"><span className="block font-bold text-lg text-slate-900 dark:text-white">Income Resilience</span><span className="block text-sm text-slate-500 dark:text-slate-400">Can you cover your bills if expected payments don't arrive?</span></span>
-      {open ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+  return <section className="rounded-3xl border border-[#DDD6C7] dark:border-[#242B36] bg-[#FFFDF9] dark:bg-[#151A22] overflow-hidden">
+    <button type="button" onClick={toggleOpen} aria-expanded={open} className="w-full flex items-center gap-3 text-left p-5 sm:p-6 hover:bg-[#F6F3EC]/50 dark:hover:bg-[#0E1116]/40 transition-colors cursor-pointer">
+      <span className="p-2.5 rounded-xl bg-[#F6F3EC] dark:bg-[#0E1116] border border-[#DDD6C7] dark:border-[#242B36] text-[#15803D] dark:text-[#34D399] shrink-0"><ShieldCheck className="w-5 h-5" /></span>
+      <span className="flex-1"><span className="block font-bold text-lg text-[#14191F] dark:text-[#F3F0EA] font-editorial">Income Resilience</span><span className="block text-xs sm:text-sm text-[#6B6458] dark:text-[#A0998C]">Can you cover your bills if expected payments don&apos;t arrive?</span></span>
+      {open ? <ChevronUp className="w-5 h-5 text-[#8C8476]" /> : <ChevronDown className="w-5 h-5 text-[#8C8476]" />}
     </button>
     {open && <div className="px-4 pb-5 sm:px-5 space-y-4">
       <form onSubmit={event => {event.preventDefault(); preview();}} className="space-y-4">
