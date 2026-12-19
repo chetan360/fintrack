@@ -35,10 +35,11 @@ import CategoryManageModal from '../components/categories/CategoryManageModal';
 import DeleteConfirmModal from '../components/common/DeleteConfirmModal';
 import ExportModal from '../components/expenses/ExportModal';
 import ImportModal from '../components/expenses/ImportModal';
+import { DEMO_CATEGORIES, DEMO_EXPENSES } from '../data/demoData';
 
 export const ExpensesPage = () => {
   const {
-    expenses,
+    expenses: storeExpenses,
     pagination,
     filters,
     isLoading,
@@ -48,8 +49,10 @@ export const ExpensesPage = () => {
     deleteExpense,
   } = useExpenseStore();
 
-  const { categories, fetchCategories } = useCategoryStore();
-  const { addToast } = useUIStore();
+  const { categories: storeCategories, fetchCategories } = useCategoryStore();
+  const { addToast, isDemoMode } = useUIStore();
+  const categories = isDemoMode ? DEMO_CATEGORIES : storeCategories;
+  const expenses = isDemoMode ? DEMO_EXPENSES : storeExpenses;
 
   // Local search input state (to allow smooth typing before submitting)
   const [searchTerm, setSearchTerm] = useState(filters.search || '');
@@ -227,11 +230,11 @@ export const ExpensesPage = () => {
           <button
             type="button"
             onClick={() => setIsReceiptScannerOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-sm hover:shadow transition-all duration-150 flex-1 sm:flex-none"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-[#14191F] hover:bg-[#1E2530] dark:bg-[#F3F0EA] dark:hover:bg-[#FFFDF9] text-[#FFFDF9] dark:text-[#0E1116] transition-colors flex-1 sm:flex-none min-h-[44px] cursor-pointer"
           >
-            <Camera className="w-4 h-4" />
+            <Camera className="w-4 h-4 text-[#D96B27]" />
             <span>Scan Receipt</span>
-            <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] uppercase font-bold bg-emerald-400/30 text-emerald-100 border border-emerald-300/40">
+            <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] uppercase font-bold bg-[#D96B27]/20 text-[#FDAA6E] dark:text-[#D96B27]">
               AI
             </span>
           </button>

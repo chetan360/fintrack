@@ -34,11 +34,11 @@ export default function RecoveryPlanner({ decision = null }) {
 
   const simulation = plan?.simulation;
   const chart = simulation?.timeline.map(point => ({ ...point, simulated: Number(point.simulated), recovery: Number(point.recovery) })) || [];
-  return <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 overflow-hidden">
-    <button type="button" aria-expanded={open} onClick={toggleOpen} className="w-full px-4 py-3 flex items-center gap-2 text-left text-sm font-semibold text-slate-800 dark:text-slate-200">
-      <ShieldCheck className="w-5 h-5 shrink-0" />
+  return <section className="rounded-2xl border border-[#DDD6C7] dark:border-[#242B36] bg-[#F6F3EC] dark:bg-[#0E1116] overflow-hidden">
+    <button type="button" aria-expanded={open} onClick={toggleOpen} className="w-full px-4 py-3 flex items-center gap-2 text-left text-sm font-semibold text-[#14191F] dark:text-[#F3F0EA] hover:bg-[#EDE8DD]/60 dark:hover:bg-[#1E2530]/60 transition-colors cursor-pointer">
+      <ShieldCheck className="w-5 h-5 shrink-0 text-[#D96B27]" />
       <span className="flex-1">{decision ? 'Build a recovery plan' : 'Financial Recovery Planner'}</span>
-      {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+      {open ? <ChevronUp className="w-4 h-4 text-[#8C8476]" /> : <ChevronDown className="w-4 h-4 text-[#8C8476]" />}
     </button>
     {open && <div className="px-4 pb-4 space-y-3">
       <p className="text-xs text-slate-600 dark:text-slate-300">Choose spending you can safely reduce. FinTrack estimates adjustments from your last 30 days of expenses and protects recorded recurring obligations and common essential categories.</p>

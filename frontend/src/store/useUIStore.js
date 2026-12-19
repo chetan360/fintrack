@@ -54,6 +54,35 @@ export const useUIStore = create((set, get) => ({
   toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
   closeSidebar: () => set({ isSidebarOpen: false }),
 
+  // Desktop Sidebar Collapse State
+  isSidebarCollapsed: false,
+  toggleSidebarCollapsed: () =>
+    set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
+
+  // Client-Side Hackathon Demo Data Mode (no backend writes)
+  isDemoMode: (() => {
+    try {
+      return typeof window !== 'undefined' && localStorage.getItem('fintrack_demo_mode') === 'true';
+    } catch {
+      return false;
+    }
+  })(),
+  toggleDemoMode: () => {
+    const next = !get().isDemoMode;
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('fintrack_demo_mode', String(next));
+      }
+    } catch {}
+    set({ isDemoMode: next });
+    get().addToast(
+      next
+        ? 'Demo data enabled — displaying realistic Indian cash-flow telemetry.'
+        : 'Demo data disabled — displaying your live PostgreSQL account.',
+      'info'
+    );
+  },
+
   isGlobalAddExpenseOpen: false,
   openGlobalAddExpense: () => set({ isGlobalAddExpenseOpen: true }),
   closeGlobalAddExpense: () => set({ isGlobalAddExpenseOpen: false }),

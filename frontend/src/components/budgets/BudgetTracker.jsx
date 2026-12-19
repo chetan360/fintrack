@@ -14,9 +14,13 @@ import {
 import Button from '../common/Button';
 import BudgetModal from './BudgetModal';
 import { useBudgetStore } from '../../store/useBudgetStore';
+import { useUIStore } from '../../store/useUIStore';
+import { DEMO_BUDGET_STATUS } from '../../data/demoData';
 
 export const BudgetTracker = () => {
-  const { status, periodMonth, setPeriodMonth, isLoading } = useBudgetStore();
+  const { status: liveStatus, periodMonth, setPeriodMonth, isLoading } = useBudgetStore();
+  const isDemoMode = useUIStore((s) => s.isDemoMode);
+  const status = isDemoMode ? DEMO_BUDGET_STATUS : liveStatus;
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Month navigation helpers
@@ -88,15 +92,15 @@ export const BudgetTracker = () => {
   return (
     <div className="space-y-6">
       {/* Header & Month Navigation */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-[#FFFDF9] dark:bg-[#151A22] rounded-3xl p-5 sm:p-6 border border-[#DDD6C7] dark:border-[#242B36] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Target className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white font-['Outfit']">
+            <Target className="w-5 h-5 text-[#D96B27]" />
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#14191F] dark:text-[#F3F0EA] font-editorial">
               Budget & Spending Goals
             </h2>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6B6458] dark:text-[#A0998C] mt-0.5">
             Monitor real-time remaining balances against your monthly targets.
           </p>
         </div>

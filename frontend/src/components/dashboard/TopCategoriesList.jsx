@@ -1,23 +1,22 @@
 import React from 'react';
-import { Award, ArrowRight } from 'lucide-react';
+import { Layers, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useUIStore } from '../../store/useUIStore';
-import Coin3D from '../common/Coin3D';
 
 const RANK_BADGE_CLASSES = [
-  'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800', // #1 Gold
-  'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600', // #2 Silver
-  'bg-orange-100 dark:bg-orange-950/60 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-800', // #3 Bronze
-  'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700',
-  'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+  'bg-[#D96B27]/15 text-[#D96B27] dark:text-[#FA7F35] border-[#D96B27]/30',
+  'bg-[#14191F]/10 dark:bg-[#F3F0EA]/10 text-[#14191F] dark:text-[#F3F0EA] border-[#DDD6C7] dark:border-[#353C49]',
+  'bg-[#15803D]/15 text-[#15803D] dark:text-[#34D399] border-[#15803D]/30',
+  'bg-[#F6F3EC] dark:bg-[#0E1116] text-[#6B6458] dark:text-[#A0998C] border-[#DDD6C7] dark:border-[#242B36]',
+  'bg-[#F6F3EC] dark:bg-[#0E1116] text-[#6B6458] dark:text-[#A0998C] border-[#DDD6C7] dark:border-[#242B36]',
 ];
 
 const BAR_COLOR_CLASSES = [
-  'bg-emerald-500',
-  'bg-[#83b7e5]',
-  'bg-[#2b6099]',
-  'bg-[#5c93c3]',
-  'bg-[#b9d9f5]',
+  'bg-[#D96B27]',
+  'bg-[#14191F] dark:bg-[#DDD5C4]',
+  'bg-[#15803D]',
+  'bg-[#B45309]',
+  'bg-[#6B6458]',
 ];
 
 export const TopCategoriesList = ({ categories = [], isLoading = false }) => {
@@ -25,11 +24,11 @@ export const TopCategoriesList = ({ categories = [], isLoading = false }) => {
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm animate-pulse space-y-4">
-        <div className="h-6 bg-slate-200 dark:bg-slate-700 rounded w-1/3" />
+      <div className="bg-[#FFFDF9] dark:bg-[#151A22] rounded-3xl p-5 sm:p-6 border border-[#DDD6C7] dark:border-[#242B36] animate-pulse space-y-4">
+        <div className="h-6 bg-[#EDE8DD] dark:bg-[#242B36] rounded w-1/3" />
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+            <div key={i} className="h-12 bg-[#F6F3EC] dark:bg-[#0E1116] rounded-xl" />
           ))}
         </div>
       </div>
@@ -44,17 +43,19 @@ export const TopCategoriesList = ({ categories = [], isLoading = false }) => {
     });
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+    <div className="bg-[#FFFDF9] dark:bg-[#151A22] rounded-3xl p-5 sm:p-6 border border-[#DDD6C7] dark:border-[#242B36] flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2.5">
-            <Coin3D size="sm" variant="gold" />
+            <div className="w-8 h-8 rounded-xl bg-[#F6F3EC] dark:bg-[#0E1116] border border-[#DDD6C7] dark:border-[#242B36] text-[#D96B27] flex items-center justify-center">
+              <Layers className="w-4 h-4" />
+            </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white font-['Outfit']">
+              <h3 className="text-base font-bold text-[#14191F] dark:text-[#F3F0EA]">
                 Top Categories
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Highest expense categories this month
+              <p className="text-xs text-[#6B6458] dark:text-[#A0998C] font-medium">
+                Highest expense drivers this month
               </p>
             </div>
           </div>
@@ -62,7 +63,7 @@ export const TopCategoriesList = ({ categories = [], isLoading = false }) => {
           <button
             type="button"
             onClick={openGlobalCategory}
-            className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 inline-flex items-center gap-1 transition-colors min-h-[36px]"
+            className="text-xs font-semibold text-[#D96B27] dark:text-[#FA7F35] hover:underline inline-flex items-center gap-1 transition-colors min-h-[36px] cursor-pointer"
           >
             Manage
             <ArrowRight className="w-3.5 h-3.5" />
@@ -70,43 +71,42 @@ export const TopCategoriesList = ({ categories = [], isLoading = false }) => {
         </div>
 
         {!categories || categories.length === 0 ? (
-          <div className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs">
+          <div className="py-8 text-center text-[#8C8476] text-xs">
             No category spending recorded for this period yet.
           </div>
         ) : (
           <div className="space-y-3.5">
             {categories.map((cat, idx) => {
               const rankClass =
-                RANK_BADGE_CLASSES[idx] || 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
-              const barClass =
-                BAR_COLOR_CLASSES[idx] || 'bg-slate-400';
+                RANK_BADGE_CLASSES[idx] ||
+                'bg-[#F6F3EC] dark:bg-[#0E1116] text-[#6B6458] dark:text-[#A0998C] border-[#DDD6C7] dark:border-[#242B36]';
+              const barClass = BAR_COLOR_CLASSES[idx] || 'bg-[#8C8476]';
 
               return (
                 <div key={cat.category_id || idx} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`w-5 h-5 rounded-md flex items-center justify-center font-bold text-[10px] border ${rankClass}`}
+                        className={`w-6 h-5 rounded-md flex items-center justify-center font-bold text-[10px] border money-num shrink-0 ${rankClass}`}
                       >
                         #{idx + 1}
                       </span>
-                      <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      <span className="font-semibold text-[#14191F] dark:text-[#F3F0EA] truncate">
                         {cat.category_name}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900 dark:text-white">
+                    <div className="flex items-center gap-2 shrink-0 money-num">
+                      <span className="font-bold text-[#14191F] dark:text-[#F3F0EA]">
                         {formatCurrency(cat.total_amount)}
                       </span>
-                      <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                      <span className="text-[11px] font-medium text-[#8C8476]">
                         ({cat.percentage}%)
                       </span>
                     </div>
                   </div>
 
-                  {/* Progress Bar Container */}
-                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-[#EDE8DD] dark:bg-[#242B36] h-1.5 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.min(cat.percentage, 100)}%` }}

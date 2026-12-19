@@ -20,7 +20,7 @@ import BillSplitterModal from '../tools/BillSplitterModal';
 import SubscriptionsModal from '../tools/SubscriptionsModal';
 import TimeMachineModal from '../tools/TimeMachineModal';
 import IncomeModal from '../cashflow/IncomeModal';
-
+import AmbientAurora from '../common/AmbientAurora';
 import Confetti from '../common/Confetti';
 import { useUIStore } from '../../store/useUIStore';
 import { useExpenseStore } from '../../store/useExpenseStore';
@@ -30,6 +30,7 @@ import { useCashflowStore } from '../../store/useCashflowStore';
 
 export const Layout = ({ children }) => {
   const {
+    isSidebarCollapsed,
     isGlobalAddExpenseOpen,
     closeGlobalAddExpense,
     isGlobalReceiptScannerOpen,
@@ -79,9 +80,9 @@ export const Layout = ({ children }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col overflow-x-hidden transition-colors duration-250 relative">
-
-
+    <div className="min-h-screen bg-[#F6F3EC] dark:bg-[#0E1116] text-[#14191F] dark:text-[#F3F0EA] flex flex-col overflow-x-hidden transition-colors duration-200 relative">
+      {/* Subtle Paper Grain & Warm Ambient Backdrop */}
+      <AmbientAurora />
 
       {/* Global Financial Milestone Confetti */}
       <Confetti />
@@ -90,7 +91,11 @@ export const Layout = ({ children }) => {
       <Sidebar />
 
       {/* Main Content Area */}
-      <div className="lg:pl-64 flex flex-col flex-1 min-w-0 relative z-10">
+      <div
+        className={`flex flex-col flex-1 min-w-0 relative z-10 transition-all duration-200 ${
+          isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'
+        }`}
+      >
         <Navbar />
         {/* Responsive padding with pb-24 on mobile so bottom navigation never covers content */}
         <main className="flex-1 p-3.5 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-7xl w-full mx-auto">

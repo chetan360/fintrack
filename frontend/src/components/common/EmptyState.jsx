@@ -12,16 +12,21 @@ export const EmptyState = ({
 }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl bg-white dark:bg-slate-900/60 border border-dashed border-slate-300 dark:border-slate-700"
+      className="flex flex-col items-center justify-center p-8 sm:p-10 text-center rounded-2xl bg-[#F6F3EC]/70 dark:bg-[#0E1116]/60 border border-dashed border-[#C8BFAE] dark:border-[#353C49]"
     >
-      <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 shadow-sm">
-        <Icon className="w-7 h-7" />
+      <div className="relative w-14 h-14 rounded-2xl bg-[#FFFDF9] dark:bg-[#151A22] border border-[#DDD6C7] dark:border-[#242B36] text-[#D96B27] flex items-center justify-center mb-4">
+        <Icon className="w-6 h-6" />
+        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#D96B27]" />
       </div>
-      <h3 className="text-lg font-semibold text-slate-800 dark:text-white mb-1">{title}</h3>
-      <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">{description}</p>
+      <h3 className="text-base font-bold text-[#14191F] dark:text-[#F3F0EA] font-editorial mb-1">
+        {title}
+      </h3>
+      <p className="text-xs sm:text-sm text-[#6B6458] dark:text-[#A0998C] max-w-sm mb-5 leading-relaxed">
+        {description}
+      </p>
       {actionLabel && onAction && (
         <Button onClick={onAction} icon={Plus} size="md">
           {actionLabel}
